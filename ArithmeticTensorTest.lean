@@ -2,6 +2,7 @@ module
 
 import ArithmeticTensor
 import Mathlib.Algebra.Ring.TransferInstance
+import Mathlib.Algebra.Field.ZMod
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 
@@ -538,6 +539,76 @@ example (u w : IntegralUnits) :
 
 end DoubleQuotientTests
 
+noncomputable section FunctionFieldTests
+
+namespace ArithmeticTensor.FunctionAdeles
+open CategoryTheory ESheaf
+
+variable {F K : Type} [Field F] [Finite F] [Field K] [Algebra F K]
+  [Algebra (RatFunc F) K] [IsScalarTower F (RatFunc F) K] [FunctionField F K]
+
+example : SymmetricCategory (AdeleSheaf F K) := inferInstance
+example (a : AdeleRing F K) : (adeleFiber a).Monoidal := inferInstance
+example (a : AdeleRing F K) : (adeleFiber a).Braided := inferInstance
+
+-- Test the monoidal interface on an actual multiplication arrow.
+example (a : AdeleRing F K) (k : Kˣ) :
+    ((adeleMonoidalReconstruction a (k • a)).symm ⟨k, rfl⟩).val =
+      shiftIso (adeleScalars F K) k (x := a) rfl := rfl
+
+example (a : AdeleRing F K) (k : Kˣ) :
+    (TensorArrow.chart k a).inverse.multiplier = k⁻¹ := by
+  rw [TensorArrow.multiplier_inverse, TensorArrow.multiplier_chart]
+
+-- The local tensor on this nonunit vanishes precisely above infinity.
+example (v : Place K) :
+    marked (v.tensor F) (finitePart F K) = 0 ↔ v ∈ infinity F K := by
+  classical
+  rw [v.tensor_zero_iff F, finitePart_apply]
+  by_cases h : v ∈ infinity F K <;> simp [h]
+
+example : ¬ (adeleFiniteFiber (finitePart F K)).Faithful := by
+  classical
+  obtain ⟨v, hv⟩ := infinity_nonempty F K
+  exact v.finite_not_faithful_of_zero F (by rw [finitePart_apply, ite_eq_left hv])
+
+example {E H : AdeleLocallyFree F K} {f g : E ⟶ H}
+    (h : ∀ x, (adeleFiniteFiber x).map f = (adeleFiniteFiber x).map g) : f = g :=
+  adeleFiniteFiber_jointly_faithful h
+
+-- Instantiate both reconstruction interfaces without local field or place hypotheses.
+local notation "𝔽" => ZMod 2
+local notation "L" => RatFunc 𝔽
+
+example (a b : AdeleRing 𝔽 L) :
+    {η : adeleFiber a ≅ adeleFiber b // η.hom.IsMonoidal} ≃ {k : Lˣ // k • a = b} :=
+  adeleMonoidalReconstruction a b
+
+example {a b : AdeleRing 𝔽 L} (η : adeleFiber a ≅ adeleFiber b) (h : η.hom.IsMonoidal) :
+    ∃! k : Lˣ, ∃ p : k • a = b, η = shiftIso (adeleScalars 𝔽 L) k p :=
+  existsUnique_multiplier η h
+
+example : ↥(FiniteFree.monoidalAut (adeleFiber (0 : AdeleRing 𝔽 L))) ≃* Lˣ :=
+  monoidalAutZero 𝔽 L
+
+example : finitePart 𝔽 L ≠ 0 ∧ ¬IsUnit (finitePart 𝔽 L) ∧
+    Subsingleton (TensorIso (adeleScalars 𝔽 L) (finitePart 𝔽 L) (finitePart 𝔽 L)) :=
+  ⟨finitePart_ne_zero _ _, finitePart_not_isUnit _ _, finitePart_aut _ _⟩
+
+example : IsEmpty {η : adeleFiber (0 : AdeleRing 𝔽 L) ≅ adeleFiber (finitePart 𝔽 L) //
+    η.hom.IsMonoidal} := by
+  constructor
+  intro η
+  exact (finitePart_not_origin 𝔽 L).false ⟨η.val, (isTensor_iff_isMonoidal _).mpr η.property⟩
+
+example (k : Lˣ) :
+    Nonempty (ideleFunctor (principalIdele 𝔽 L k) ≅ ideleFunctor (1 : IdeleGroup 𝔽 L)) :=
+  ⟨(principalIdeleIso 𝔽 L k).symm ≪≫ (UnitAction.oneIso L (AdeleRing 𝔽 L)).symm⟩
+
+end ArithmeticTensor.FunctionAdeles
+
+end FunctionFieldTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -661,7 +732,32 @@ run_cmd do
       ``RationalAdele.pointClasses_apply, ``RationalAdele.boolean_iff,
       ``RationalAdele.mem_integralIdele_range, ``RationalAdele.subgroup_zero,
       ``RationalAdele.mem_subgroup_one, ``RationalAdele.unit_character,
-      ``RationalAdele.full_tensorIso_iff, ``RationalAdele.finite_sign_example] do
+      ``RationalAdele.full_tensorIso_iff, ``RationalAdele.finite_sign_example,
+      ``ESheaf.finiteLocallyFree_line, ``ESheaf.jointly_faithful, ``ESheaf.finiteFiber_jointly_faithful,
+      ``UnitAction.action_ker, ``UnitAction.iso_iff,
+      ``FunctionAdeles.Place.nonarchimedean, ``FunctionAdeles.pole_bound, ``FunctionAdeles.finite_poles,
+      ``FunctionAdeles.extend_absoluteValue, ``FunctionAdeles.degreeAbs_equiv,
+      ``FunctionAdeles.infinity_nonempty, ``FunctionAdeles.infinity_finite,
+      ``FunctionAdeles.exists_finite_place, ``FunctionAdeles.Place.isOpen_integers,
+      ``FunctionAdeles.AdeleRing.diagonal, ``FunctionAdeles.AdeleRing.algebraMap_injective,
+      ``FunctionAdeles.AdeleRing.continuous_multiplier, ``FunctionAdeles.adeleTransportEquiv,
+      ``FunctionAdeles.adeleReconstruction, ``FunctionAdeles.adeleReconstruction_apply,
+      ``FunctionAdeles.adeleReconstruction_comp, ``FunctionAdeles.adeleFiberGroupoidEquivalence,
+      ``FunctionAdeles.adeleMonoidalReconstruction, ``FunctionAdeles.adeleMonoidalReconstruction_apply,
+      ``FunctionAdeles.existsUnique_multiplier, ``FunctionAdeles.adeleIsotropy,
+      ``FunctionAdeles.adeleAutZeroMulEquiv, ``FunctionAdeles.monoidalAutZero,
+      ``FunctionAdeles.tensorAut_eq_one, ``FunctionAdeles.finitePart_ne_zero,
+      ``FunctionAdeles.finitePart_not_isUnit, ``FunctionAdeles.finitePart_aut,
+      ``FunctionAdeles.finitePart_not_origin, ``FunctionAdeles.TensorArrow.presentation,
+      ``FunctionAdeles.TensorArrow.source_etale, ``FunctionAdeles.TensorArrow.target_etale,
+      ``FunctionAdeles.TensorArrow.continuous_identity, ``FunctionAdeles.TensorArrow.continuous_inverse,
+      ``FunctionAdeles.TensorArrow.continuous_compose, ``FunctionAdeles.principalIdele_injective,
+      ``FunctionAdeles.principalIdeleIso, ``FunctionAdeles.ideleEquivalence,
+      ``FunctionAdeles.ideleAction_ker, ``FunctionAdeles.ideleClassAction_injective,
+      ``FunctionAdeles.ideleFunctor_iso_iff, ``FunctionAdeles.Place.continuous_value,
+      ``FunctionAdeles.Place.tensor_value, ``FunctionAdeles.Place.reconstruction_on_line,
+      ``FunctionAdeles.adeleFiniteFiber_jointly_faithful, ``FunctionAdeles.not_faithful_origin,
+      ``FunctionAdeles.Place.finite_not_faithful_of_zero] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -715,3 +811,13 @@ run_cmd do
 #print axioms ArithmeticTensor.RationalAdele.scalingEquiv
 #print axioms ArithmeticTensor.RationalAdele.pointClasses_apply
 #print axioms ArithmeticTensor.RationalAdele.finite_sign_example
+#print axioms ArithmeticTensor.FunctionAdeles.finite_poles
+#print axioms ArithmeticTensor.FunctionAdeles.infinity_nonempty
+#print axioms ArithmeticTensor.FunctionAdeles.adeleMonoidalReconstruction
+#print axioms ArithmeticTensor.FunctionAdeles.existsUnique_multiplier
+#print axioms ArithmeticTensor.FunctionAdeles.adeleFiberGroupoidEquivalence
+#print axioms ArithmeticTensor.FunctionAdeles.monoidalAutZero
+#print axioms ArithmeticTensor.FunctionAdeles.TensorArrow.continuous_compose
+#print axioms ArithmeticTensor.FunctionAdeles.ideleFunctor_iso_iff
+#print axioms ArithmeticTensor.FunctionAdeles.adeleFiniteFiber_jointly_faithful
+#print axioms ArithmeticTensor.FunctionAdeles.Place.reconstruction_on_line

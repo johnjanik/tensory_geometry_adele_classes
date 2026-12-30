@@ -6,6 +6,9 @@ public import ArithmeticTensor.ArithmeticPrime
 public import ArithmeticTensor.ArithmeticRankOne
 public import ArithmeticTensor.FiniteLinearization
 public import ArithmeticTensor.FiniteLines
+public import ArithmeticTensor.FunctionBoundary
+public import ArithmeticTensor.FunctionLocal
+public import ArithmeticTensor.FunctionPresentation
 public import ArithmeticTensor.PlaceComparison
 public import ArithmeticTensor.RationalStabilizer
 public import ArithmeticTensor.ScalingFreeSheaf

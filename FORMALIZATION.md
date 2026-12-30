@@ -764,6 +764,96 @@ uses a common universe for scalars and carriers, so this last interface
 uses $K$ in `Type`. The explicit tensor comparisons, `adeleReconstruction`
 and `adeleFiberGroupoidEquivalence` also handle $K$ in a higher universe.
 
+### Global function fields on pages 2–3
+
+The namespace `ArithmeticTensor.FunctionAdeles` treats a finite field
+$F$ and a finite extension $K/F(X)$. Mathlib calls the latter hypothesis
+`FunctionField F K`. The scalar tower records the compatible map $F\to K$.
+There is no separability assumption. For every pair of adèles the following
+is the [reconstruction theorem](ArithmeticTensor/FunctionReconstruction.lean)
+in Mathlib's monoidal interface.
+
+```lean
+import ArithmeticTensor
+
+open CategoryTheory ArithmeticTensor.FunctionAdeles
+open scoped ArithmeticTensor
+
+noncomputable example {F K : Type} [Field F] [Finite F] [Field K] [Algebra F K]
+    [Algebra (RatFunc F) K] [IsScalarTower F (RatFunc F) K] [FunctionField F K]
+    (a b : AdeleRing F K) :
+    {η : adeleFiber a ≅ adeleFiber b // η.hom.IsMonoidal} ≃
+      {k : Kˣ // k • a = b} :=
+  adeleMonoidalReconstruction a b
+```
+
+#### Constructing the full adèle ring
+
+* [FunctionPlaces](ArithmeticTensor/FunctionPlaces.lean) takes all
+  nontrivial real absolute values on $K$ modulo equivalence. Each is
+  trivial on nonzero constants and ultrametric. We choose a representative
+  per place for the completion and local norm. The order of absolute
+  values, in particular the test $|x|_v\le 1$, is invariant under this choice.
+* [FunctionPoles](ArithmeticTensor/FunctionPoles.lean) proves the
+  finiteness needed to put **every** field element into the restricted
+  product. If $x$ has a pole, it is transcendental over $F$. At its
+  poles, comparison on $F(x)$ is determined by degrees. Weak approximation
+  separates a finite set of these places by elements of $K$ that are
+  linearly independent over $F(x)$. Thus `pole_bound` bounds the size
+  of each such set by $[K:F(x)]$, which is finite.
+* [FunctionInfinity](ArithmeticTensor/FunctionInfinity.lean) extends
+  absolute values through algebraic extensions using the spectral norm
+  on an algebraic closure of the completion. Applied to the degree
+  valuation, this proves the set of places over infinity is nonempty.
+  It is finite by `finite_poles`. [FunctionBoundary](ArithmeticTensor/FunctionBoundary.lean)
+  extends the $X$-adic absolute value to exhibit a place outside this set.
+* [FunctionAdeleRing](ArithmeticTensor/FunctionAdeleRing.lean) forms
+  $\prod'_v(K_v,\mathcal O_v)$ with $\mathcal O_v=\{z:\|z\|\le 1\}$
+  and Mathlib's cofinite restricted product topology. The local rings
+  are open, the resulting topological ring is Hausdorff, the diagonal
+  is injective, and multiplication by each $k\in K^\times$ is continuous.
+  The diagonal uses `finite_poles` directly.
+
+#### What the fibers recover
+
+`adeleScalars` uses continuous max-plus germs. `existsUnique_multiplier`
+identifies each monoidal natural isomorphism with transport by a unique
+field unit. `adeleMonoidalReconstruction_apply` computes every component
+on every equivariant semimodule sheaf. The explicit `TensorIso` version,
+`adeleReconstruction`, also works with $K$ in a higher universe.
+`adeleReconstruction_comp` gives the multiplier of a composite and
+`adeleFiberGroupoidEquivalence` identifies the two abstract groupoids.
+[FunctionIsotropy](ArithmeticTensor/FunctionIsotropy.lean) proves the
+group isomorphism with the stabilizer. At zero, `monoidalAutZero`
+identifies the group with $K^\times$. Away from zero, `tensorAut_eq_one`
+proves triviality, even on the nonunit `finitePart` that is zero over
+infinity and one at every finite place.
+
+[FunctionPresentation](ArithmeticTensor/FunctionPresentation.lean) equips
+the recovered tensor arrows with the additional topology of page 3.
+`TensorArrow.presentation` is a homeomorphism with the disjoint union
+of one copy of the source space for each multiplier. Both source and
+target are local homeomorphisms. Identity, inversion and composition
+are continuous, with composable pairs carrying the subspace topology.
+The choice of topology is explicit and separate from abstract reconstruction.
+
+[LocallyFree](ArithmeticTensor/LocallyFree.lean) defines finite local
+frames and proves joint faithfulness for maps into a finite locally
+free sheaf. [FunctionLocal](ArithmeticTensor/FunctionLocal.lean) applies
+this to $\mathcal V_K$ and realizes the local log norms as continuous
+tropical sections. On the corresponding line a recovered multiplier
+acts by translation by $\log|k|_v$. If $a_v=0$, the section and the
+zero map agree on the fiber at $a$ and differ at $1$. Thus a single
+evaluation can fail to be faithful even on $\mathcal V_K$. The
+reconstruction theorem uses the full category $\mathcal C_K$.
+
+[UnitAction](ArithmeticTensor/UnitAction.lean) proves the symmetry
+argument for commutative algebras. [Idele](ArithmeticTensor/Idele.lean)
+and [FunctionIdele](ArithmeticTensor/FunctionIdele.lean) specialize it
+to both kinds of global field. Two idèles give naturally isomorphic
+functors exactly when they have the same class in
+$\mathbb A_K^\times/K^\times$.
+
 ### Algebraic results and the regular object
 
 Import `ArithmeticTensor.Tropical` for the group-like theorem alone. Use
@@ -820,7 +910,11 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Tropical scalars | `Algebra.Tropical.Basic`, `Basic.Real.Basic` | `MaxTropical`, `WithBot`, real ordered addition. Supply missing max-plus instances locally. |
 | Transport | `RingTheory.Coalgebra.Equiv`, `RingTheory.Coalgebra.Hom` | Coalgebra equivalences and preservation of group-like elements |
 | Open subspaces | `LinearAlgebra.Finsupp.Supported`, `Topology.Separation.Basic` | Supported submodules, their free bases and the T₀ separation criterion |
-| Idèle symmetries | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Monoidal.End`, `CategoryTheory.Monoidal.Skeleton`, `GroupTheory.QuotientGroup.Defs` | Principal subgroup, composition of endofunctors, isomorphism classes and quotient maps |
+| Function field places | `NumberTheory.FunctionField`, `Analysis.AbsoluteValue.Equivalence`, `Analysis.Normed.Field.Ultra`, `RingTheory.Valuation.IsTrivialOn` | Finite degree over a transcendental parameter, weak approximation and the degree test at a pole |
+| Extension of places | `Analysis.Normed.Unbundled.SpectralNorm`, `FieldTheory.IsAlgClosed.AlgebraicClosure`, `Data.Int.WithZero`, `FieldTheory.RatFunc.AsPolynomial` | Extend absolute values, realize the degree and $X$-adic valuations over the reals |
+| Function field adèles | `Topology.Algebra.RestrictedProduct.TopologicalSpace`, `Topology.IsLocalHomeomorph`, `Algebra.Field.ZMod` | All-place restricted product, étale charts and the $\mathbb F_2(X)$ tests |
+| Finite local frames | `CategoryTheory.ObjectProperty.FullSubcategory`, `Topology.Germ` | Full subcategory and determination of a scalar section by its values |
+| Idèle symmetries | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Monoidal.End`, `CategoryTheory.Monoidal.Skeleton`, `GroupTheory.QuotientGroup.Basic` | Principal subgroup, composition of endofunctors, isomorphism classes and quotient maps |
 | Equivariant sheaves | `Topology.Germ`, `Topology.Algebra.ConstMulAction`, `Topology.Algebra.Ring.Basic`, `Topology.Sets.Opens` | Scalar germs, evaluation, and open translates |
 | Evaluated fibers | `Algebra.Category.ModuleCat.Semi`, `LinearAlgebra.TensorProduct.Lift`, `LinearAlgebra.Finsupp.LinearCombination` | Semimodules, base change and extension from a free basis |
 | Symmetric tensor structure | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Monoidal.NaturalTransformation` | Stalkwise coherence and monoidal naturality |
@@ -844,9 +938,10 @@ The module names below are relative to `Mathlib` and include transitive imports.
 
 The [idèle definitions in `GaussianFoundations.Ideles`](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean#L13769-L13829)
 use Mathlib's `IdeleGroup.unitEmbedding` for the diagonal and
-`IdeleClassGroup (𝓞 K) K` for the quotient. We use those same types and
-the same `QuotientGroup.lift` construction. Here the homomorphism sends an
-idèle to the natural isomorphism class of its multiplication functor.
+`IdeleClassGroup (𝓞 K) K` for the quotient. The number field implementation
+uses these types. Both specializations use the same `QuotientGroup.lift`
+construction. The homomorphism sends an idèle to the natural isomorphism
+class of its multiplication functor.
 Evaluating a natural isomorphism to the identity at the adèle $1$ proves
 that the kernel is exactly the principal subgroup. This gives a faithful
 action up to natural isomorphism, retaining the object $0$ and its stabilizer.
@@ -870,8 +965,6 @@ Scaling Site, all geometric points and their morphisms, the structure
 semiring, points over the tropical base and evaluated tensor automorphisms.
 Milestone 5c proves both Scaling Site stalk presentations, their
 naturality and their characters.
-A specialization to global function fields would need a model of their
-full adèle rings.
 
 Milestone 6 proves the chosen-basis equivalences and the two abstract
 tensor duals on pages 6–7. The proof uses idempotent addition directly.
@@ -886,6 +979,11 @@ and arbitrary families of marked tensors in the equivariant sheaf category.
 Milestone 8 identifies the isomorphism classes of tropical points on both
 sites with the rational adèle double quotient on page 1. It includes the
 finite unit action and zero coordinates at any set of places.
+
+Milestone 9 extends the page 2–3 reconstruction and idèle class action to
+global function fields on the full restricted product. It includes the
+topology on recovered arrows and the local frame argument for joint
+faithfulness. The complex crossed product on page 2 is outside this result.
 
 ## Verification
 
@@ -912,7 +1010,13 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.CategoryTheory.Skeletal Mathlib.GroupTheory.GroupAction.Basic \
     Mathlib.LinearAlgebra.Finsupp.LinearCombination Mathlib.LinearAlgebra.Finsupp.Supported \
     Mathlib.LinearAlgebra.TensorProduct.Lift Mathlib.LinearAlgebra.TensorProduct.Tower \
-    Mathlib.NumberTheory.NumberField.AdeleRing \
+    Mathlib.NumberTheory.NumberField.AdeleRing Mathlib.NumberTheory.FunctionField \
+    Mathlib.Analysis.AbsoluteValue.Equivalence Mathlib.Analysis.Normed.Field.Ultra \
+    Mathlib.Analysis.Normed.Unbundled.SpectralNorm Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure \
+    Mathlib.RingTheory.Valuation.IsTrivialOn Mathlib.Data.Int.WithZero Mathlib.FieldTheory.RatFunc.AsPolynomial \
+    Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace Mathlib.Topology.IsLocalHomeomorph \
+    Mathlib.CategoryTheory.ObjectProperty.FullSubcategory Mathlib.Algebra.Field.ZMod \
+    Mathlib.Algebra.Algebra.Basic Mathlib.GroupTheory.QuotientGroup.Basic \
     Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Topology.Algebra.ConstMulAction \
     Mathlib.Topology.Algebra.Ring.Basic Mathlib.Topology.Germ \
     Mathlib.Topology.Order.Lattice Mathlib.Topology.Separation.Basic \
@@ -949,5 +1053,10 @@ the simultaneous stabilizer of the sections at all places.
 Page 1 tests cover the two bijections, the zero and unit classes, a sign
 change at infinity, and the distinction between the double quotient
 and the full adèle fibers under multiplication by integral units.
+The function field tests instantiate the reconstruction theorem over
+$\mathbb F_2(X)$, check symmetric monoidal fibers, inverses and principal idèles,
+and detect the places above infinity by evaluating local sections on a
+nonzero nonunit. They also check the joint faithfulness statement and
+failure of single evaluation on finite locally free objects.
 The suite prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
