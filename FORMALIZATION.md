@@ -5,6 +5,31 @@ representation category. Pages 3 and 5 use free objects on arbitrary sets.
 Pages 6 and 7 restrict to finite free objects. The formalization must keep
 these hypotheses separate.
 
+## What Lean checks
+
+The first milestone is complete. The library also checks the number field
+case of the action and the open-set test on page 3. Import
+`ArithmeticTensor` for the whole library or `ArithmeticTensor.Tropical` for
+the group-like theorem alone. Use `open scoped ArithmeticTensor` to enable
+the max-plus instances without changing Mathlib globally.
+
+| Module | Main declarations in `ArithmeticTensor` | Result |
+| --- | --- | --- |
+| [GroupLike](ArithmeticTensor/GroupLike.lean) | `isGroupLikeElem_iff_existsUnique`, `basisEquivGroupLike` | The normalized group-like elements are exactly the basis vectors. |
+| [Tropical](ArithmeticTensor/Tropical.lean) | `tropical_groupLike_iff`, `tropical_diagonal_counit_iff` | The unique finite coefficient is the real number zero. |
+| [Labels](ArithmeticTensor/Labels.lean) | `relabelEquiv`, `labelEquiv_basis` | Coalgebra maps correspond to functions, and isomorphisms induce bijections. |
+| [Regular](ArithmeticTensor/Regular.lean) | `commutesWithRight_iff` | A coalgebra map commuting with right translations is a unique left translation. |
+| [Transport](ArithmeticTensor/Transport.lean) | `translatedFiberEquiv`, `regularTransportEquiv`, `regularTransportEquiv_comp` | For a group acting on a T₀ space, preservation of the prescribed open subspaces recovers the target. Composition agrees with multiplication. |
+| [Adele](ArithmeticTensor/Adele.lean) | `adeleTransportEquiv`, `adele_stabilizer_zero`, `adele_stabilizer_of_ne_zero` | The action of field units on the full adèle ring of a number field has full stabilizer at zero and trivial stabilizer elsewhere. |
+
+The transport proof **starts from the stated fiber description** of the
+objects $P_U$. It checks the first two steps of page 3 at the level of
+fibers. To finish reconstruction, construct those sheaves, identify their
+evaluated fibers, derive the subspace conditions from naturality, and prove
+that the regular component determines the action on every germ. The
+function field case and the calculations for the two rational sites remain
+open in this project.
+
 ## First milestone — recover a set from its free coalgebra
 
 For an arbitrary type `ι` and a nontrivial commutative semiring `R` without
@@ -28,7 +53,7 @@ with `Δ (e i) = e i ⊗ e i` and `ε (e i) = 1`. Prove the following statements
    show that commuting with right translations forces a left translation.
 
 This is the algebraic step in the proof on page 3. Recovering the target of a
-multiplication arrow still requires the sheaves indexed by open sets.
+multiplication arrow also uses the subspaces indexed by open sets.
 
 ## Toolchain and dependencies
 
@@ -43,8 +68,9 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | --- | --- | --- |
 | Free coalgebra | `RingTheory.Coalgebra.Basic`, `RingTheory.Coalgebra.GroupLike` | `Finsupp.instCoalgebra`, `comul_single`, `counit_single`, `IsGroupLikeElem`, `GroupLike` |
 | Tensor coordinates | `LinearAlgebra.TensorProduct.Map`, `LinearAlgebra.TensorProduct.Associator` | Tensor products of coordinate projections and the scalar unitor |
-| Tropical scalars | `Algebra.Tropical.Basic`, `Data.Real.Basic` | `MaxTropical`, `WithBot`, real ordered addition. Supply missing max-plus instances locally. |
+| Tropical scalars | `Algebra.Tropical.Basic`, `Basic.Real.Basic` | `MaxTropical`, `WithBot`, real ordered addition. Supply missing max-plus instances locally. |
 | Transport | `RingTheory.Coalgebra.Equiv`, `RingTheory.Coalgebra.Hom` | Coalgebra equivalences and preservation of group-like elements |
+| Open subspaces | `LinearAlgebra.Finsupp.Supported`, `Topology.Separation.Basic` | Supported submodules, their free bases and the T₀ separation criterion |
 
 ## Subsequent milestones and prerequisites
 
@@ -62,9 +88,20 @@ work with idempotent addition.
 
 ## Verification
 
-On a fresh checkout with Elan, run `lake exe cache get` to fetch Mathlib's
-compiled dependencies and `lake build` to check the library. Keep examples
-for empty and infinite index types, a basis vector and a vector supported on
-two distinct labels. Check the main theorems with `#print axioms`. Accept
-only Lean's standard logical axioms and no proof placeholders. Record the
-completed declarations and rerunnable checks alongside the proof commit.
+From the repository root with Elan installed, fetch the compiled imports,
+build the library, then run the regression tests.
+
+```sh
+lake exe cache get Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Algebra.Tropical.Basic \
+    Mathlib.Basic.Real.Basic Mathlib.LinearAlgebra.Finsupp.Supported \
+    Mathlib.CategoryTheory.Action Mathlib.Topology.Separation.Basic \
+    Mathlib.GroupTheory.GroupAction.Basic Mathlib.NumberTheory.NumberField.AdeleRing
+lake build
+lake test
+```
+
+[ArithmeticTensorTest.lean](ArithmeticTensorTest.lean) checks both tropical
+operations and identities, empty and infinite index types, a wrong weight,
+two distinct labels, and the order of the regular action. It prints the
+axioms of the central results and rejects any axiom outside `propext`,
+`Classical.choice` and `Quot.sound` for the listed declarations.
