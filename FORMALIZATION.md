@@ -7,6 +7,95 @@ these hypotheses separate.
 
 ## What Lean checks
 
+### General reconstruction on page 5
+
+Let $C$ be the underlying category of a topos and $\mathcal O$ an internal
+commutative semiring. Write $p=(P,\chi)$ and $q=(Q,\psi)$ for two points
+with characters into the real max-plus semiring $\mathbb T$. On all
+internal $\mathcal O$-semimodules set
+$\omega_p(M)=\mathbb T\otimes_{P\mathcal O}P M$. Lean proves
+
+$$
+\operatorname{Iso}^{\otimes}(\omega_p,\omega_q)
+\simeq \{\alpha:P\xrightarrow{\sim}Q\mid
+  \forall a\in P\mathcal O,\ \psi(\alpha_{\mathcal O}(a))=\chi(a)\}.
+$$
+
+The isomorphism on the right is natural on **every object of $C$**.
+[ToposReconstruction](ArithmeticTensor/ToposReconstruction.lean) gives
+the following entry point for Mathlib sites. The site can have any
+Grothendieck topology.
+
+```lean
+import ArithmeticTensor
+
+open CategoryTheory ArithmeticTensor ArithmeticTensor.Topos
+open scoped ArithmeticTensor
+
+noncomputable example {D : Type} [Category.{0} D] {J : GrothendieckTopology D}
+    (O : Scalars (Sheaf J (Type))) (p q : GrothendieckTopology.Point.{0} J)
+    (χ : (p.sheafFiber (A := Type)).obj O.obj →+* TropicalReal)
+    (ψ : (q.sheafFiber (A := Type)).obj O.obj →+* TropicalReal) :
+    (sitePoint O p χ).TensorIso (sitePoint O q ψ) ≃
+      {α : p.sheafFiber (A := Type) ≅ q.sheafFiber // ∀ a, ψ (α.hom.app O.obj a) = χ a} :=
+  tropicalSiteReconstruction O p q χ ψ
+```
+
+The abstract result `Point.reconstruction` needs only finite limits in
+$C$ and left exact left adjoints $P,Q:C\to\mathrm{Set}$. No hypothesis
+about enough points occurs. It works with a nontrivial commutative
+coefficient semiring $R$ with idempotent addition and no zero divisors.
+These conditions concern $R$ alone. The hom-sets of $C$, the sets at a
+point and $R$ share one universe. The objects of $C$ can be larger.
+
+#### How the comparison is proved
+
+1. [PointOps](ArithmeticTensor/PointOps.lean) encodes internal algebra
+   by generalized elements. For every test object $U$, the sections
+   $C(U,\mathcal O)$ form a commutative semiring, and $C(U,M)$ is a
+   semimodule over it. The operations commute with restriction. By Yoneda
+   this describes internal operations. Finite products let us evaluate
+   several elements using one common test object. [PointFiber](ArithmeticTensor/PointFiber.lean)
+   constructs the functor and proves that images of germs span.
+2. The proof uses the point adjunction to carry out the manuscript's
+   free-generator argument on sets. [PointDirectImage](ArithmeticTensor/PointDirectImage.lean)
+   constructs $q_*V$ with sections $C(U,q_*V)\simeq (QU\to V)$ and
+   pointwise scalar action through $\psi$. Transposing a linear map
+   $\omega_q(M)\to V$ gives an internal linear map $M\to q_*V$.
+3. [PointProbe](ArithmeticTensor/PointProbe.lean) turns a natural
+   transformation $\eta:\omega_p\to\omega_q$ into operations
+   $(QX\to V)\to(PX\to V)$ for all $X,V$. They commute with precomposition,
+   linear postcomposition and composition of transformations.
+   [PointRecover](ArithmeticTensor/PointRecover.lean) tests on the function
+   taking each label to its basis vector. Invertibility and preservation
+   of the unit let [FreeRigidity](ArithmeticTensor/FreeRigidity.lean)
+   recover a single label. Every function test at $t$ is evaluation at
+   that label $\alpha_X(t)$. Testing on $\psi$ proves the scalar equation.
+4. [PointShift](ArithmeticTensor/PointShift.lean) proves both inverse laws.
+   The map of fibers sends $c\otimes m$ to $c\otimes\alpha_M(m)$.
+   [PointPairing](ArithmeticTensor/PointPairing.lean) proves compatibility
+   with all internal bilinear maps. In fact unitality suffices for a
+   natural **isomorphism** here. [PointGroupoid](ArithmeticTensor/PointGroupoid.lean)
+   proves the groupoid equivalence, including composition, for the family
+   of fibers indexed by the valued points.
+
+#### Tensor products and Mathlib
+
+`Point.TensorIso` uses the unit and all internal bilinear maps, so the
+theorem requires no global choice of tensor products. [PointTensor](ArithmeticTensor/PointTensor.lean)
+proves that any internal tensor product given by a universal bilinear map
+evaluates to the tensor product of the two fibers. It proves the equivalence
+with the usual comparison squares when tensor products exist.
+[PointMonoidal](ArithmeticTensor/PointMonoidal.lean) takes a chosen monoidal
+structure on internal semimodules and a `TensorPresentation` specifying
+the universal maps and the action of the structural morphisms on pure
+tensors. It constructs the strong monoidal structure on each fiber, proves
+preservation of a compatible braiding, and gives `Point.monoidalReconstruction`
+with `NatTrans.IsMonoidal`. Constructing a global internal tensor product
+by sheafification on an arbitrary site is separate from the intrinsic theorem.
+
+### Reconstruction for adèles on page 3
+
 For a number field $K$, the library proves the reconstruction theorem of
 page 3 for **all equivariant semimodule sheaves**. For any two adèles $a,b$,
 
@@ -36,7 +125,7 @@ noncomputable example {K : Type} [Field K] [NumberField K] (a b : 𝔸[K]) :
   adeleMonoidalReconstruction a b
 ```
 
-### How the proof works
+#### How the proof works
 
 1. [Sheaf](ArithmeticTensor/Sheaf.lean) defines `Scalars` and `ESheaf`
    using the étale description by stalks and local sections. Every germ
@@ -72,7 +161,7 @@ noncomputable example {K : Type} [Field K] [NumberField K] (a b : 𝔸[K]) :
    the result, identifies the action on arbitrary vectors, and computes
    isotropy at zero and at nonzero adèles.
 
-### Tensor structure and comparison
+#### Tensor structure and comparison
 
 [TensorGerms](ArithmeticTensor/TensorGerms.lean) proves open agreement of
 local tensor expressions by constructing a balanced map into additive
@@ -153,6 +242,8 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Equivariant sheaves | `Topology.Germ`, `Topology.Algebra.ConstMulAction`, `Topology.Algebra.Ring.Basic`, `Topology.Sets.Opens` | Scalar germs, evaluation, and open translates |
 | Evaluated fibers | `Algebra.Category.ModuleCat.Semi`, `LinearAlgebra.TensorProduct.Lift`, `LinearAlgebra.Finsupp.LinearCombination` | Semimodules, base change and extension from a free basis |
 | Symmetric tensor structure | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Monoidal.NaturalTransformation` | Stalkwise coherence and monoidal naturality |
+| General points | `CategoryTheory.Sites.Point.Skyscraper`, `CategoryTheory.Sites.Limits`, `CategoryTheory.Limits.Preserves.Finite`, `CategoryTheory.Limits.Types.Products` | The geometric adjunction, finite limits and product comparison |
+| Direct images | `Algebra.Module.TransferInstance`, `Algebra.Ring.TransferInstance` | Transport algebra along the adjunction on sections and along the equivalence with functions |
 | Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
 
 ### Relationship to constantterm/gln
@@ -177,13 +268,13 @@ toolchain.
 
 The action, semimodule sheaf and reconstruction milestones 2–4 are complete
 for number fields on the full quotient. The proof uses an étale model for
-topological group actions. The next generalization is the point-functor
-comparison for arbitrary semiringed topoi on page 5. A specialization to
-global function fields would also need a model of their full adèle rings.
+topological group actions. Milestone 4b proves the comparison for
+arbitrary semiringed topoi on page 5. A specialization of the adèle
+calculation to global function fields would need a model of their full
+adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 4b. General point theorem (p. 5) | 1, 3–4 | `CategoryTheory.Sites.Point.Basic`, `CategoryTheory.Sites.Point.Monoidal`, `CategoryTheory.Sites.Point.Category` | Recover the isomorphism of inverse-image functors on all sheaves of sets. Prove scalar compatibility and its converse. |
 | 5. Rational sites (pp. 4–5) | 3–4b | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Prove point and stabilizer descriptions, keeping the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
@@ -201,6 +292,10 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.Algebra.Tropical.Basic Mathlib.Analysis.SpecialFunctions.Log.Basic \
     Mathlib.Basic.Real.Basic Mathlib.CategoryTheory.Action \
     Mathlib.CategoryTheory.Monoidal.End Mathlib.CategoryTheory.Monoidal.NaturalTransformation \
+    Mathlib.CategoryTheory.Sites.Point.Skyscraper Mathlib.CategoryTheory.Sites.Limits \
+    Mathlib.CategoryTheory.Limits.Preserves.Finite Mathlib.CategoryTheory.Limits.Types.Products \
+    Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal \
+    Mathlib.Algebra.Module.TransferInstance Mathlib.Algebra.Ring.TransferInstance \
     Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.GroupTheory.GroupAction.Basic \
     Mathlib.LinearAlgebra.Finsupp.LinearCombination Mathlib.LinearAlgebra.Finsupp.Supported \
     Mathlib.LinearAlgebra.TensorProduct.Lift Mathlib.NumberTheory.NumberField.AdeleRing \
@@ -216,6 +311,9 @@ lake test
 operations and identities, empty and infinite index types, a wrong weight,
 two distinct labels, and the order of the regular action. It also checks
 the symmetric monoidal instances, transport via Mathlib monoidal naturality,
-and the absence of an isomorphism from zero to a nonzero adèle. It prints the
+and the absence of an isomorphism from zero to a nonzero adèle. For page 5 it
+checks the small-site theorem, the action on germs, and the Mathlib monoidal
+interface. Over the topos of sets it proves that two evaluations are tensor
+isomorphic exactly when their characters agree. It prints the
 axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.

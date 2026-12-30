@@ -1,6 +1,7 @@
 module
 
 import ArithmeticTensor
+import Mathlib.Algebra.Ring.TransferInstance
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 
@@ -72,6 +73,88 @@ example (a : 𝔸[K]) (ha : a ≠ 0) :
 
 end Reconstruction
 
+noncomputable section ToposTests
+
+open CategoryTheory ArithmeticTensor.Topos
+
+-- No separation, spatiality or tensor presentation hypotheses on a site.
+example {D : Type} [Category.{0} D] {J : GrothendieckTopology D}
+    (O : Scalars (Sheaf J (Type))) (p q : GrothendieckTopology.Point.{0} J)
+    (χ : (p.sheafFiber (A := Type)).obj O.obj →+* TropicalReal)
+    (ψ : (q.sheafFiber (A := Type)).obj O.obj →+* TropicalReal) :
+    (sitePoint O p χ).TensorIso (sitePoint O q ψ) ≃
+      {α : p.sheafFiber (A := Type) ≅ q.sheafFiber // ∀ a, ψ (α.hom.app O.obj a) = χ a} :=
+  tropicalSiteReconstruction O p q χ ψ
+
+section
+variable {C : Type*} [Category.{0} C] [Limits.HasFiniteLimits C] {O : Scalars C}
+  (p q : Point O TropicalReal)
+
+-- The recovered map on the underlying topos determines every component.
+example (η : p.TensorIso q) (M : SMod O) (x : p.inv.obj M.obj) :
+    Point.component η.val.hom M (p.germ M x) =
+      q.germ M (((tropicalReconstruction p q) η).val.hom.app M.obj x) :=
+  Point.reconstruction_germ MaxTropical.add_self η M x
+
+variable [MonoidalCategory (SMod O)] [TensorPresentation O]
+
+example : p.omega.Monoidal := inferInstance
+example [BraidedCategory (SMod O)] [TensorSymmetry O] : p.omega.Braided := inferInstance
+
+example : {η : p.omega ≅ q.omega // η.hom.IsMonoidal} ≃
+    {α : p.inv ≅ q.inv // ∀ a, q.χ (α.hom.app O.obj a) = p.χ a} :=
+  Point.monoidalReconstruction p q MaxTropical.add_self
+
+end
+
+-- On the topos of sets an isomorphism of the identity functor fixes
+-- every element by naturality for constant functions.
+namespace SetExample
+
+def functions (A U : Type) : (U ⟶ A) ≃ (U → A) where
+  toFun f := f
+  invFun f := ↾f
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+def constants (A : Type) [CommSemiring A] : Scalars Type where
+  obj := A
+  ring U := (functions A U).commSemiring
+  pre_zero _ := rfl
+  pre_one _ := rfl
+  pre_add _ _ _ := rfl
+  pre_mul _ _ _ := rfl
+
+variable {A : Type} [CommSemiring A]
+
+def evalId (A : Type) [CommSemiring A] :
+    (𝟭 Type).obj (constants A).obj →+* A where
+  toFun a := a
+  map_zero' := (Scalars.eval_zero (𝟭 Type) (constants A) ()).symm
+  map_one' := (Scalars.eval_one (𝟭 Type) (constants A) ()).symm
+  map_add' a b := (Scalars.eval_add (𝟭 Type) (O := constants A) ()
+    (↾fun _ => a) (↾fun _ => b)).symm
+  map_mul' a b := (Scalars.eval_mul (𝟭 Type) (O := constants A) ()
+    (↾fun _ => a) (↾fun _ => b)).symm
+
+def setPoint (χ : A →+* TropicalReal) : Point (constants A) TropicalReal where
+  inv := 𝟭 Type
+  χ := χ.comp (evalId A)
+
+theorem iso_iff (χ ψ : A →+* TropicalReal) :
+    Nonempty ((setPoint χ).TensorIso (setPoint ψ)) ↔ χ = ψ := by
+  constructor
+  · rintro ⟨η⟩
+    obtain ⟨α, ha⟩ := tropicalReconstruction _ _ η
+    ext a
+    have he : α.hom.app A a = a := α.hom.naturality_apply (↾fun _ : A => a) a
+    exact (ha a).symm.trans (congrArg ψ he)
+  · rintro rfl
+    exact ⟨(tropicalReconstruction _ _).symm (Point.identity _)⟩
+
+end SetExample
+end ToposTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -89,7 +172,16 @@ run_cmd do
       ``adeleReconstruction_apply, ``adeleFiberGroupoidEquivalence, ``adeleAutZero,
       ``adeleAutSubsingleton, ``ESheaf.Tensor.Good.agree, ``ESheaf.Pairing.lift_unique,
       ``ESheaf.tensorComparison, ``ESheaf.isTensor_iff_square, ``ESheaf.omegaCore,
-      ``ESheaf.isTensor_iff_isMonoidal, ``adeleMonoidalReconstruction] do
+      ``ESheaf.isTensor_iff_isMonoidal, ``adeleMonoidalReconstruction,
+      ``basis_of_aug, ``Topos.Point.omega, ``Topos.Point.evaluate_transpose, ``Topos.Point.probe_eq,
+      ``Topos.Point.recoverIso, ``Topos.Point.recover_char, ``Topos.Point.shift_reconstruct,
+      ``Topos.Point.reconstruct_shift, ``Topos.Point.isTensor_iff_unital, ``Topos.Point.reconstruction,
+      ``Topos.Point.reconstruction_germ, ``Topos.Point.reconstruction_symm_germ,
+      ``Topos.Pairing.Universal.comparison, ``Topos.Point.isTensor_iff_square,
+      ``Topos.Point.squareReconstruction, ``Topos.Point.omegaCore, ``Topos.Point.isTensor_iff_isMonoidal,
+      ``Topos.Point.monoidalReconstruction, ``Topos.Point.reconstructionEquivalence,
+      ``Topos.siteReconstruction, ``Topos.tropicalReconstruction, ``Topos.tropicalSiteReconstruction,
+      ``SetExample.iso_iff] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -101,3 +193,7 @@ run_cmd do
 #print axioms ArithmeticTensor.ESheaf.reconstructionEquivalence
 #print axioms ArithmeticTensor.adeleFiberGroupoidEquivalence
 #print axioms ArithmeticTensor.adeleMonoidalReconstruction
+#print axioms ArithmeticTensor.Topos.tropicalSiteReconstruction
+#print axioms ArithmeticTensor.Topos.Point.reconstructionEquivalence
+#print axioms ArithmeticTensor.Topos.Point.monoidalReconstruction
+#print axioms SetExample.iso_iff
