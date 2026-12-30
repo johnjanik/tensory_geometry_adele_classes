@@ -410,6 +410,75 @@ example (C : Weighted ℝ) (d : D) :
 
 end FiniteFreeTests
 
+noncomputable section PlaceTests
+
+open CategoryTheory NumberField ESheaf
+open scoped NumberField.AdeleRing TensorProduct
+
+variable {K : Type} [Field K] [NumberField K] (v : Place K) (a : 𝔸[K])
+
+-- Exercise both kinds of completion and the actual projections of an adèle.
+example (w : InfinitePlace K) :
+    tropicalExp ((Place.infinite w).value a) = ‖a.1 w‖₊ :=
+  (Place.infinite w).exp_value a
+
+example (w : FinitePlace K) :
+    tropicalExp ((Place.finite w).value a) = ‖a.2 w.maximalIdeal‖₊ :=
+  (Place.finite w).exp_value a
+
+example : untrop (v.coordinate 0 (marked v.tensor 0)) = ⊥ := by
+  rw [v.tensor_value, map_zero, untrop_zero]
+
+example : untrop (v.coordinate 1 (marked v.tensor 1)) = 0 := by
+  rw [v.tensor_value, map_one, untrop_one]
+
+example : v.stabilizer 1 = ⊥ :=
+  v.stabilizer_of_ne_zero (by rw [map_one]; exact one_ne_zero)
+
+-- A translation by one at the punctured adèle preserves the marked vector
+-- but cannot be the component of a monoidal natural automorphism.
+example : v.translations v.punctured (.ofAdd 1) ∈ v.stabilizer v.punctured ∧
+    ¬ ∃ η : TensorAut (adeleScalars K) v.punctured,
+      (v.comparison v.punctured η).val = v.translations v.punctured (.ofAdd 1) :=
+  v.nonextendible v.punctured_ne_zero v.coord_punctured one_ne_zero
+
+example : ¬ Function.Surjective (v.comparison 0) := by
+  rw [v.comparison_surjective_iff, map_zero]
+  exact not_not.mpr rfl
+
+example : Nonempty (↥(FiniteFree.monoidalAut (adeleFiber a)) ≃* ↥(MulAction.stabilizer Kˣ a)) :=
+  ⟨(monoidalAutEquiv (adeleScalars K) a).symm.trans (adeleIsotropy a).symm⟩
+
+variable (A : Type) [CommSemiring A] [Algebra TropicalReal A]
+
+example : v.stabilizerOver A v.punctured = ⊤ :=
+  v.stabilizerOver_of_zero A v.coord_punctured
+
+example (w : Place K) (h : w ≠ v) : w.stabilizerOver A v.punctured = ⊥ :=
+  w.stabilizerOver_of_ne_zero A (by rw [v.coord_punctured_other h]; exact one_ne_zero)
+
+-- Specialize the general construction to one labelled factor.
+example (g : Changes A (fun w : Place K => w.line) a) :
+    g ∈ (ESheaf.Word.factor v).stabilizer A (fun w => w.line) a v.tensor ↔
+      g v ∈ v.stabilizerOver A a :=
+  ESheaf.Word.mem_factor A (fun w : Place K => w.line) a v v.tensor g
+
+-- The same change of basis acts on both copies in a tensor square.
+example (E : Unit → AdeleSheaf K)
+    (t : unit (adeleScalars K) ⟶ tensor (E ()) (E ())) (g : Changes A E a) :
+    g ∈ (ESheaf.Word.prod (.factor ()) (.factor ())).stabilizer A E a t ↔
+      let z := splitOver A (E ()) (E ()) a (markedOver A t a)
+      TensorProduct.congr (g ()) (g ()) z = z :=
+  ESheaf.Word.mem_prod A E a (.factor ()) (.factor ()) t g
+
+-- Mark the local section for every place at once.
+example (g : Changes A (fun w : Place K => w.line) a) :
+    g ∈ jointStabilizer A (fun w : Place K => w.line) a ESheaf.Word.factor Place.tensor ↔
+      ∀ w, g w ∈ w.stabilizerOver A a :=
+  mem_jointStabilizer A (fun w : Place K => w.line) a ESheaf.Word.factor Place.tensor g
+
+end PlaceTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -507,7 +576,18 @@ run_cmd do
       ``FiniteFree.Weighted.Family.reconstruct, ``FiniteFree.Split.dual,
       ``FiniteFree.arithmeticDual, ``FiniteFree.scalingDual, ``FiniteFree.rank_one_exponent,
       ``FiniteFree.arithmeticLineIso, ``FiniteFree.characterLine_iso_iff, ``FiniteFree.logLine_iso_iff,
-      ``FiniteFree.logLine_matrix, ``FiniteFree.rationalPoint_action] do
+      ``FiniteFree.logLine_matrix, ``FiniteFree.rationalPoint_action,
+      ``Place.continuous_value, ``Place.norm_principal, ``Place.value_log, ``Place.equivariant,
+      ``Place.coord_punctured_other, ``CharacterLine.tensor, ``CharacterLine.coordinate_transport,
+      ``GL.rescale, ``GL.translations, ``GL.fixing_of_unit, ``ESheaf.monoidalAutEquiv,
+      ``ESheaf.comparison, ``ESheaf.comparisonOver, ``ESheaf.evaluateOver_tensor,
+      ``ESheaf.Word.action_evaluate, ``ESheaf.Word.mem_prod, ``ESheaf.Word.comparison,
+      ``ESheaf.jointComparison, ``ESheaf.mem_jointStabilizer, ``Place.tensor_zero_iff,
+      ``Place.tensor_log, ``Place.transport, ``Place.fixes_iff, ``Place.translation_mem_iff,
+      ``Place.stabilizer_of_ne_zero, ``Place.stabilizerEquiv, ``Place.tensor_value_over,
+      ``Place.stabilizerOver_of_zero, ``Place.stabilizerOver_of_ne_zero, ``adeleIsotropy,
+      ``Place.comparison_apply, ``Place.nonextendible, ``Place.punctured_example,
+      ``Place.comparison_at_origin, ``Place.comparison_surjective_iff] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -550,3 +630,9 @@ run_cmd do
 #print axioms ArithmeticTensor.FiniteFree.scalingEquivalence
 #print axioms ArithmeticTensor.FiniteFree.arithmeticDual
 #print axioms ArithmeticTensor.FiniteFree.scalingDual
+#print axioms ArithmeticTensor.Place.tensor_value
+#print axioms ArithmeticTensor.Place.translation_mem_iff
+#print axioms ArithmeticTensor.Place.punctured_example
+#print axioms ArithmeticTensor.Place.nonextendible
+#print axioms ArithmeticTensor.Place.comparison_surjective_iff
+#print axioms ArithmeticTensor.ESheaf.jointComparison

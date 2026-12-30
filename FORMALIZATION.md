@@ -519,6 +519,80 @@ following isomorphisms of abstract groups, with $W=\operatorname{Hom}_{\rm Ab}(D
    $\beta$ varies. `rationalPoint_action` identifies the action of $d\in D$
    with its profinite image and evaluation of characters at $d$.
 
+### A tensor at a single place on page 8
+
+For a number field $K$, [PlaceValue.lean](ArithmeticTensor/PlaceValue.lean)
+uses both the infinite places and the finite places of $K$. The projection
+$\pi_v\colon\mathbb A_K\to K_v$ is continuous, using the restricted product
+topology at finite places. The section has value
+
+$$
+s_v(a)=\log\lVert a_v\rVert,\qquad \log 0=-\infty.
+$$
+
+`Place.value` applies the inverse tropical exponential to the nonnegative
+norm. This gives continuity at zero as well as multiplicativity.
+On principal adèles `Place.norm_principal` identifies the norm with the
+chosen absolute value. The resulting character of $K^\times$ acts by
+translation by $\log|k|_v$.
+
+[CharacterLine.lean](ArithmeticTensor/CharacterLine.lean) twists transport
+on continuous tropical germs by a character. An equivariant continuous
+function defines a morphism from the tensor unit. In
+[PlaceTensor.lean](ArithmeticTensor/PlaceTensor.lean), `Place.tensor` is
+this morphism for $s_v$, `tensor_value` computes its evaluated vector
+in the line's frame, and `transport` computes the action on every vector.
+[LinearStabilizer.lean](ArithmeticTensor/LinearStabilizer.lean) identifies
+the full linear group of a free line with the units of the scalar
+semiring. Over $\mathbb T$ these are the translations by $(\mathbb R,+)$.
+
+[PlaceComparison.lean](ArithmeticTensor/PlaceComparison.lean) uses
+`adeleIsotropy` to identify the source of the comparison as a group.
+In translation coordinates the results are
+
+| Adèle | Local stabilizer | Image of tensor automorphisms on all sheaves |
+| --- | --- | --- |
+| $a_v\ne 0$ | $\{0\}$ | $\{0\}$ |
+| $a_v=0$, $a\ne 0$ | $\mathbb R$ | $\{0\}$ |
+| $a=0$ | $\mathbb R$ | $\{\log\lvert k\rvert_v\mid k\in K^\times\}$ |
+
+`Place.punctured` realizes the middle row at **every** place, with
+coordinate one everywhere else. `Place.nonextendible` rules out every
+nonidentity translation in that row. The image at the origin is countable
+because $K$ is finite dimensional over $\mathbb Q$. Taken together the
+three cases give `Place.comparison_surjective_iff`.
+
+```lean
+import ArithmeticTensor
+
+open ArithmeticTensor NumberField
+open scoped ArithmeticTensor NumberField.AdeleRing
+
+example {K : Type} [Field K] [NumberField K] (v : Place K) (a : 𝔸[K]) :
+    Function.Surjective (v.comparison a) ↔ v.coord a ≠ 0 :=
+  v.comparison_surjective_iff a
+```
+
+#### Several factors and several marked tensors
+
+[MarkedTensor.lean](ArithmeticTensor/MarkedTensor.lean) constructs the
+comparison by evaluating a tensor automorphism at a sheaf. Naturality
+at $t\colon\mathbf 1\to E$ and preservation of the unit vector imply that
+it fixes $t_x$. The same argument holds after scalar extension, with
+marked vector $1\otimes t_x$. For the single-place line over any
+commutative $\mathbb T$-algebra $A$, the stabilizer is trivial when
+$a_v\ne 0$ and is the full linear group of the extended line otherwise.
+
+[TensorStabilizer.lean](ArithmeticTensor/TensorStabilizer.lean) defines
+`ESheaf.Word` for finite parenthesized products, including the unit and
+repeated factors. Each label has one basis change. `splitOver` identifies
+the extended fiber of a product with the tensor product of the extended
+fibers. In these coordinates `Word.mem_prod` gives the equation
+$(g\otimes h)t_x=t_x$. The monoidal square `evaluateOver_tensor` and
+induction on the word give `Word.comparison` with codomain
+$G_{t,x}(A)$. For any family of words, `jointComparison` lands in the
+intersection of their stabilizers.
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -678,6 +752,8 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
 | Finite free systems | `LinearAlgebra.Matrix.Kronecker`, `LinearAlgebra.Matrix.ToLin`, `CategoryTheory.Equivalence`, `CategoryTheory.Monoidal.Braided.Basic` | Matrix base change, semilinear operators, tensor products and functor coherence |
 | Character decomposition and duals | `GroupTheory.OrderOfElement`, `Topology.Algebra.Category.ProfiniteGrp.Completion`, `Tactic.LinearCombination` | Finite exponents, compatible regular quotients and cocycle identities |
+| Single-place tensor | `NumberTheory.NumberField.Completion.FinitePlace`, `NumberTheory.NumberField.Completion.InfinitePlace`, `Topology.Algebra.RestrictedProduct.TopologicalSpace` | Local norms, principal embeddings and continuous projection |
+| Local tensor stabilizers | `LinearAlgebra.TensorProduct.Tower`, `LinearAlgebra.TensorProduct.Map` | Scalar extension of linear equivalences and distribution over tensor products |
 
 ### Relationship to constantterm/gln
 
@@ -720,6 +796,10 @@ Mathlib's finite-group theorem in `RepresentationTheory.Tannaka` assumes
 an integral domain. The implementation keeps the chosen global frames
 explicit and allows arbitrary changes of frame as isomorphisms.
 
+Milestone 7 proves the single-place example on page 8 for number fields.
+It constructs the stabilizer and comparison for finite tensor products
+and arbitrary families of marked tensors in the equivariant sheaf category.
+
 ## Verification
 
 From the repository root with Elan installed, fetch the compiled imports,
@@ -744,7 +824,8 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.Algebra.Module.TransferInstance Mathlib.Algebra.Ring.TransferInstance \
     Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.GroupTheory.GroupAction.Basic \
     Mathlib.LinearAlgebra.Finsupp.LinearCombination Mathlib.LinearAlgebra.Finsupp.Supported \
-    Mathlib.LinearAlgebra.TensorProduct.Lift Mathlib.NumberTheory.NumberField.AdeleRing \
+    Mathlib.LinearAlgebra.TensorProduct.Lift Mathlib.LinearAlgebra.TensorProduct.Tower \
+    Mathlib.NumberTheory.NumberField.AdeleRing \
     Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Topology.Algebra.ConstMulAction \
     Mathlib.Topology.Algebra.Ring.Basic Mathlib.Topology.Germ \
     Mathlib.Topology.Order.Lattice Mathlib.Topology.Separation.Basic \
@@ -775,5 +856,8 @@ Finite free tests include the empty basis, singular and invertible matrices,
 the reduction of the diagonal gauge, sheaf descent in a global frame,
 both symmetric monoidal functors, the
 rank-one examples, both dual groups and the ordinary rational action.
+Page 8 tests use both kinds of place, the zero and unit adèles, a
+nonextendible translation, a change of scalars, a repeated factor and
+the simultaneous stabilizer of the sections at all places.
 The suite prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
