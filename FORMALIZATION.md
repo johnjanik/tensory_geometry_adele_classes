@@ -21,6 +21,7 @@ the max-plus instances without changing Mathlib globally.
 | [Regular](ArithmeticTensor/Regular.lean) | `commutesWithRight_iff` | A coalgebra map commuting with right translations is a unique left translation. |
 | [Transport](ArithmeticTensor/Transport.lean) | `translatedFiberEquiv`, `regularTransportEquiv`, `regularTransportEquiv_comp` | For a group acting on a T₀ space, preservation of the prescribed open subspaces recovers the target. Composition agrees with multiplication. |
 | [Adele](ArithmeticTensor/Adele.lean) | `adeleTransportEquiv`, `adele_stabilizer_zero`, `adele_stabilizer_of_ne_zero` | The action of field units on the full adèle ring of a number field has full stabilizer at zero and trivial stabilizer elsewhere. |
+| [Idele](ArithmeticTensor/Idele.lean) | `ideleEquivalence`, `principalIdeleIso`, `ideleClassAction_injective`, `ideleFunctor_iso_iff` | Two idèles give naturally isomorphic symmetries of the action groupoid exactly when they give the same idèle class. |
 
 The transport proof **starts from the stated fiber description** of the
 objects $P_U$. It checks the first two steps of page 3 at the level of
@@ -71,6 +72,25 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Tropical scalars | `Algebra.Tropical.Basic`, `Basic.Real.Basic` | `MaxTropical`, `WithBot`, real ordered addition. Supply missing max-plus instances locally. |
 | Transport | `RingTheory.Coalgebra.Equiv`, `RingTheory.Coalgebra.Hom` | Coalgebra equivalences and preservation of group-like elements |
 | Open subspaces | `LinearAlgebra.Finsupp.Supported`, `Topology.Separation.Basic` | Supported submodules, their free bases and the T₀ separation criterion |
+| Idèle symmetries | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Monoidal.End`, `CategoryTheory.Monoidal.Skeleton`, `GroupTheory.QuotientGroup.Defs` | Principal subgroup, composition of endofunctors, isomorphism classes and quotient maps |
+
+### Relationship to constantterm/gln
+
+The [idèle definitions in `GaussianFoundations.Ideles`](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean#L13769-L13829)
+use Mathlib's `IdeleGroup.unitEmbedding` for the diagonal and
+`IdeleClassGroup (𝓞 K) K` for the quotient. We use those same types and
+the same `QuotientGroup.lift` construction. Here the homomorphism sends an
+idèle to the natural isomorphism class of its multiplication functor.
+Evaluating a natural isomorphism to the identity at the adèle $1$ proves
+that the kernel is exactly the principal subgroup. This gives a faithful
+action up to natural isomorphism, retaining the object $0$ and its stabilizer.
+
+The inspected revision of `gln` uses
+[Lean 4.34.1](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/lean-toolchain)
+and [Mathlib `d13f23b`](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/lakefile.toml#L5-L8).
+It serves as a reference. All proofs here compile against the single Mathlib
+pin above without importing any challenge statements or adding a second
+toolchain.
 
 ## Subsequent milestones and prerequisites
 
@@ -95,7 +115,8 @@ build the library, then run the regression tests.
 lake exe cache get Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Algebra.Tropical.Basic \
     Mathlib.Basic.Real.Basic Mathlib.LinearAlgebra.Finsupp.Supported \
     Mathlib.CategoryTheory.Action Mathlib.Topology.Separation.Basic \
-    Mathlib.GroupTheory.GroupAction.Basic Mathlib.NumberTheory.NumberField.AdeleRing
+    Mathlib.GroupTheory.GroupAction.Basic Mathlib.NumberTheory.NumberField.AdeleRing \
+    Mathlib.CategoryTheory.Monoidal.End Mathlib.CategoryTheory.Monoidal.Skeleton
 lake build
 lake test
 ```

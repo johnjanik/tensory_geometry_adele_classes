@@ -52,7 +52,9 @@ run_cmd do
       ``tropical_groupLike_iff, ``tropical_diagonal_counit_iff, ``relabelEquiv,
       ``labelEquiv_basis, ``commutesWithRight_iff, ``translatedFiberEquiv,
       ``regularTransportEquiv, ``regularTransportEquiv_id, ``regularTransportEquiv_comp,
-      ``adeleTransportEquiv, ``adele_stabilizer_zero, ``adele_stabilizer_of_ne_zero] do
+      ``adeleTransportEquiv, ``adele_stabilizer_zero, ``adele_stabilizer_of_ne_zero,
+      ``ideleEquivalence, ``principalIdeleIso, ``ideleAction_ker, ``ideleClassAction_injective,
+      ``ideleFunctor_iso_iff] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -60,3 +62,4 @@ run_cmd do
 #print axioms ArithmeticTensor.isGroupLikeElem_iff_existsUnique
 #print axioms ArithmeticTensor.tropical_diagonal_counit_iff
 #print axioms ArithmeticTensor.adeleTransportEquiv
+#print axioms ArithmeticTensor.ideleFunctor_iso_iff
