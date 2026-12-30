@@ -1,0 +1,70 @@
+# Lean work plan for Tensor geometry of adèle classes
+
+The [manuscript](adele-class-tensor-geometry.pdf) uses two different sizes of
+representation category. Pages 3 and 5 use free objects on arbitrary sets.
+Pages 6 and 7 restrict to finite free objects. The formalization must keep
+these hypotheses separate.
+
+## First milestone — recover a set from its free coalgebra
+
+For an arbitrary type `ι` and a nontrivial commutative semiring `R` without
+zero divisors, take the free semimodule `ι →₀ R` of finitely supported
+functions. Write `e i = Finsupp.single i 1`. Use Mathlib's existing coalgebra
+with `Δ (e i) = e i ⊗ e i` and `ε (e i) = 1`. Prove the following statements.
+
+1. For distinct indices `i` and `j`, the coordinate functional extracting
+   `(i,j)` on the tensor square vanishes on `Δ v`.
+2. For a group-like `v` this gives `v i * v j = 0`. The counit rules out the
+   zero vector. Choose a nonzero coordinate, deduce that all others vanish,
+   then use the counit again to identify its value as one.
+3. Prove the converse and uniqueness. Bundle the result as an equivalence
+   `ι ≃ GroupLike R (ι →₀ R)`. No finiteness, decidable equality, additive
+   inverses, or group structure on the index type should appear as assumptions.
+4. Instantiate the theorem for the real max-plus semiring. The additive zero
+   is minus infinity and the multiplicative unit is the finite real zero.
+   Check both operations explicitly to guard against reversing the order.
+5. Use preservation of group-like elements to recover the bijection of basis
+   labels induced by a coalgebra isomorphism. For the regular group action,
+   show that commuting with right translations forces a left translation.
+
+This is the algebraic step in the proof on page 3. Recovering the target of a
+multiplication arrow still requires the sheaves indexed by open sets.
+
+## Toolchain and dependencies
+
+Pin Lean and Lake to `leanprover/lean4:v4.37.1` and
+[Mathlib v4.37.1](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf)
+at `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. Mathlib is the sole direct
+Lake dependency. Track `lean-toolchain`, `lakefile.toml` and the resolved
+`lake-manifest.json`. Keep downloads and build products under ignored `.lake/`.
+The module names below are relative to `Mathlib` and include transitive imports.
+
+| First milestone | Mathlib modules | What to reuse |
+| --- | --- | --- |
+| Free coalgebra | `RingTheory.Coalgebra.Basic`, `RingTheory.Coalgebra.GroupLike` | `Finsupp.instCoalgebra`, `comul_single`, `counit_single`, `IsGroupLikeElem`, `GroupLike` |
+| Tensor coordinates | `LinearAlgebra.TensorProduct.Map`, `LinearAlgebra.TensorProduct.Associator` | Tensor products of coordinate projections and the scalar unitor |
+| Tropical scalars | `Algebra.Tropical.Basic`, `Data.Real.Basic` | `MaxTropical`, `WithBot`, real ordered addition. Supply missing max-plus instances locally. |
+| Transport | `RingTheory.Coalgebra.Equiv`, `RingTheory.Coalgebra.Hom` | Coalgebra equivalences and preservation of group-like elements |
+
+## Subsequent milestones and prerequisites
+
+| Step | Depends on | Mathlib entry points | Result to check |
+| --- | --- | --- | --- |
+| 2. Adèle action (pp. 2–3, 8) | 1 for the regular action | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Action`, `GroupTheory.GroupAction.Basic` | Construct the action of the units of a number field on its full adèle ring. Prove the isotropy formulas at zero and away from zero. Keep the idèle class quotient separate. |
+| 3. Semimodule sheaves (pp. 2–5) | 1 | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Sites.Point.Basic`, `CategoryTheory.Sites.Point.Monoidal` | Define sheaves of semimodules over varying semiring sheaves and scalar-extended fibers. Prove the free-object and tensor comparison isomorphisms. The bundled `SheafOfModules` uses rings. |
+| 4. Reconstruction (pp. 3, 5) | 1–3 | `CategoryTheory.Sites.Point.Category`, `CategoryTheory.Monoidal.Functor` | Recover maps on labels naturally in the sheaf of sets. Use the free sheaves on translates of open sets to prove the arrow criterion and composition law. |
+| 5. Rational sites (pp. 4–5) | 3–4 | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Prove point and stabilizer descriptions, keeping the finite idèlic unit quotient explicit. |
+| 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
+
+The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
+integral domain. Treat it as a comparison result. The tropical argument must
+work with idempotent addition.
+
+## Verification
+
+On a fresh checkout with Elan, run `lake exe cache get` to fetch Mathlib's
+compiled dependencies and `lake build` to check the library. Keep examples
+for empty and infinite index types, a basis vector and a vector supported on
+two distinct labels. Check the main theorems with `#print axioms`. Accept
+only Lean's standard logical axioms and no proof placeholders. Record the
+completed declarations and rerunnable checks alongside the proof commit.
