@@ -24,7 +24,7 @@ variable {C : Type v} [Category.{u} C] [HasFiniteLimits C] {O : Scalars C}
 
 namespace Point
 
-variable {p q s : Point O R} {M N H : SMod O}
+variable {p q s : Point O R} {M : SMod O}
   {V : Type u} [AddCommMonoid V] [Module R V]
 
 variable {X Y : C} {W : Type u} [AddCommMonoid W] [Module R W]

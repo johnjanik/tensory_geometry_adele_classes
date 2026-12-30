@@ -1,7 +1,7 @@
 module
 
 public import ArithmeticTensor.PointProbe
-public import ArithmeticTensor.Rigidity
+public import ArithmeticTensor.FreeRigidity
 
 /-!
 # Recovering the underlying geometric point
@@ -24,7 +24,7 @@ variable {C : Type v} [Category.{u} C] [HasFiniteLimits C] {O : Scalars C}
 
 namespace Point
 
-variable {p q s : Point O R} {M N H : SMod O}
+variable {p q : Point O R}
   {V : Type u} [AddCommMonoid V] [Module R V]
 
 open Finsupp
@@ -77,7 +77,7 @@ theorem exists_label (t : p.inv.obj X) :
     simp only [hε]
     exact h.symm.probe_one j
   rw [← freeMap_label]
-  exact ESheaf.basis_of_aug idem (freeEquiv η X) ε hε hμ t
+  exact basis_of_aug idem (freeEquiv η X) ε hε hμ t
 
 def recover (h : Unital η) (idem : ∀ a : R, a + a = a) (X : C) (t : p.inv.obj X) :
     q.inv.obj X :=
