@@ -54,7 +54,9 @@ run_cmd do
       ``regularTransportEquiv, ``regularTransportEquiv_id, ``regularTransportEquiv_comp,
       ``adeleTransportEquiv, ``adele_stabilizer_zero, ``adele_stabilizer_of_ne_zero,
       ``ideleEquivalence, ``principalIdeleIso, ``ideleAction_ker, ``ideleClassAction_injective,
-      ``ideleFunctor_iso_iff] do
+      ``ideleFunctor_iso_iff, ``ESheaf.glue, ``ESheaf.omega, ``ESheaf.shiftIso,
+      ``ESheaf.Free.fiberEquiv, ``ESheaf.Free.fromSection, ``ESheaf.Free.inclusion_basis,
+      ``ESheaf.unitEquiv, ``ESheaf.shift_isTensor] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
