@@ -175,6 +175,50 @@ example : Nontrivial (stabilizer (boolean ⊤)) := by
 
 end RankOneTests
 
+noncomputable section ArithmeticSiteTests
+
+open CategoryTheory ArithmeticSite
+
+-- Check both morphism conventions and the intrinsic group presentation.
+example : SitePointᵒᵖ ≌ OrderedRankOne := OrderedRankOne.siteClassification
+example : Geometric.InverseImage ≌ OrderedRankOne := OrderedRankOne.classification
+
+example (F : Sets ⥤ Type) [F.IsLeftAdjoint] [Limits.PreservesFiniteLimits F] :
+    ∃ H : RankGroup, Nonempty (H.point.sheafFiber (A := Type) ≅ F) :=
+  Geometric.exists_model F
+
+-- Natural isomorphisms on all sheaves, in the direction used by the manuscript.
+example (H K : RankGroup) : (H.carrier ≃+o K.carrier) ≃
+    (H.point.sheafFiber (A := Type) ≅ K.point.sheafFiber) :=
+  inverseImageIso H K
+
+example (H : RankGroup) :
+    (H.point.sheafFiber (A := Type)).obj scalars.obj ≃+* MaxPlus H.carrier :=
+  H.stalkEquiv
+
+-- The sign of a finite integer matters. A negative integer gives a negative element.
+example (H : RankGroup) (x : H.Positive) :
+    H.stalkEquiv (H.stage x (trop ((-1 : ℤ) : WithBot ℤ))) = RankOne.finite (-x.elem) := by
+  rw [RankGroup.stalkEquiv_germ, RankGroup.evaluate_finite, neg_one_smul]
+  rfl
+
+example (x y : Valued) : x.point.TensorIso y.point ≃
+    {u : x.H.carrier ≃+o y.H.carrier //
+      ∀ a, y.χ ((RankGroup.ofOrderIso u).hom.onMax a) = x.χ a} :=
+  x.reconstruction y
+
+-- At the Boolean point the negative exponent gives the reciprocal scale.
+example (p : ℕ) (hp : p.Prime) :
+    ((Valued.booleanTensorAut (ArithmeticSite.Prime.model p)
+      (ArithmeticSite.Prime.booleanAut hp (Multiplicative.ofAdd (-1)))).val : ℚ) = (p : ℚ)⁻¹ := by
+  rw [ArithmeticSite.Prime.booleanAut_scale, zpow_neg_one]
+
+example (p : ℕ) :
+    Subsingleton (Aut (Valued.inclusion (ArithmeticSite.Prime.model p)).fiber) :=
+  ArithmeticSite.Prime.inclusionAut p
+
+end ArithmeticSiteTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -202,7 +246,24 @@ run_cmd do
       ``Topos.Point.monoidalReconstruction, ``Topos.Point.reconstructionEquivalence,
       ``Topos.siteReconstruction, ``Topos.tropicalReconstruction, ``Topos.tropicalSiteReconstruction,
       ``SetExample.iso_iff, ``RankOne.dichotomy, ``RankOne.exists_scale, ``RankOne.classification,
-      ``RankOne.booleanScales, ``RankOne.inclusion_subsingleton] do
+      ``RankOne.booleanScales, ``RankOne.inclusion_subsingleton,
+      ``ArithmeticSite.flat_iff, ``ArithmeticSite.RankGroup.cone_flat,
+      ``ArithmeticSite.RankGroup.Positive.common, ``ArithmeticSite.Flat.coord_injective,
+      ``ArithmeticSite.Flat.positiveEquiv, ``ArithmeticSite.RankGroup.coneHomEquiv,
+      ``ArithmeticSite.classification, ``ArithmeticSite.pointIsoEquiv,
+      ``ArithmeticSite.inverseImagesFullyFaithful, ``ArithmeticSite.inverseImageIso,
+      ``ArithmeticSite.Geometric.flat, ``ArithmeticSite.Geometric.comparison,
+      ``ArithmeticSite.Geometric.exists_model, ``ArithmeticSite.Geometric.classification,
+      ``ArithmeticSite.OrderedRankOne.rational_model, ``ArithmeticSite.OrderedRankOne.classification,
+      ``ArithmeticSite.OrderedRankOne.siteClassification, ``ArithmeticSite.frobenius_mul,
+      ``ArithmeticSite.scalars, ``ArithmeticSite.RankGroup.stalkEquiv,
+      ``ArithmeticSite.RankGroup.inverseImageIso_scalars, ``ArithmeticSite.Valued.exists_model,
+      ``ArithmeticSite.Valued.classification, ``ArithmeticSite.Valued.reconstruction,
+      ``ArithmeticSite.Valued.reconstruction_germ, ``ArithmeticSite.Valued.fiberEquivalence,
+      ``ArithmeticSite.Valued.tensorAut_cases, ``ArithmeticSite.Valued.booleanTensorAut,
+      ``ArithmeticSite.Valued.inclusionTensorAut, ``ArithmeticSite.Prime.powers,
+      ``ArithmeticSite.Prime.booleanAut, ``ArithmeticSite.Prime.booleanAut_scale,
+      ``ArithmeticSite.Prime.inclusionAut] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -219,3 +280,9 @@ run_cmd do
 #print axioms ArithmeticTensor.Topos.Point.monoidalReconstruction
 #print axioms SetExample.iso_iff
 #print axioms ArithmeticTensor.RankOne.classification
+#print axioms ArithmeticTensor.ArithmeticSite.OrderedRankOne.classification
+#print axioms ArithmeticTensor.ArithmeticSite.OrderedRankOne.siteClassification
+#print axioms ArithmeticTensor.ArithmeticSite.RankGroup.stalkEquiv
+#print axioms ArithmeticTensor.ArithmeticSite.Valued.fiberEquivalence
+#print axioms ArithmeticTensor.ArithmeticSite.Valued.tensorAut_cases
+#print axioms ArithmeticTensor.ArithmeticSite.Prime.booleanAut_scale
