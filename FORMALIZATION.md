@@ -204,6 +204,69 @@ positive scales are precisely $p^k$ for a unique $k\in\mathbb Z$.
 `Prime.booleanAut_scale` checks the multiplier, and `Prime.inclusionAut`
 proves triviality for the inclusion character.
 
+### Geometric points of the Scaling Site on pages 4–5
+
+[ScalingGeometric](ArithmeticTensor/ScalingGeometric.lean) proves an equivalence
+between **all** geometric inverse images and a disjoint sum of categories.
+The two summands distinguish what happens to the embedding of the group.
+
+| Support | Data | Value on an open $U$ | Maps of inverse images |
+| --- | --- | --- | --- |
+| Zero | Abstract ordered rank-one group $H$ | $H_{>0}$ if $0\in U$, empty otherwise | Strictly increasing additive homomorphisms |
+| Positive | Nonzero rank-one subgroup $S\subseteq\mathbb R$ | $U\cap S\cap(0,\infty)$ | The single inclusion when $S\subseteq T$, none otherwise |
+
+There are no morphisms between the summands in either direction.
+The positive points are isomorphic exactly when the actual subgroups
+coincide, and their automorphisms are trivial. At zero, composition
+of point automorphisms agrees with composition of order automorphisms.
+
+```lean
+import ArithmeticTensor
+
+open CategoryTheory ArithmeticTensor ArithmeticTensor.ScalingSite
+open ArithmeticTensor.ArithmeticSite (OrderedRankOne)
+
+noncomputable example : (OrderedRankOne ⊕ Embedded) ≌ SitePointᵒᵖ :=
+  siteClassification
+
+noncomputable example : (OrderedRankOne ⊕ Embedded) ≌ SiteGeometry.InverseImage topology :=
+  Geometric.classification
+
+noncomputable example (H K : OrderedRankOne) :
+    (H.obj ≃+o K.obj) ≃ (Zero.inverseImage H ≅ Zero.inverseImage K) :=
+  Zero.inverseImageIso H K
+```
+
+1. [ScalingSite](ArithmeticTensor/ScalingSite.lean) uses all opens of the
+   half-line, including the whole space. An arrow $U\to V$ carries a
+   positive integer $n$ with $nU\subseteq V$. A sieve covers if it
+   contains inclusions covering the open. The empty sieve covers the
+   empty open, so the fiber there must be empty.
+2. [ScalingSupport](ArithmeticTensor/ScalingSupport.lean) restricts a
+   point to the whole space to recover a flat arithmetic action. The
+   local fibers inject into that set. For each element, the opens
+   carrying it form a completely prime filter. An open cover argument
+   and Hausdorff separation identify it with the neighborhoods of a
+   unique location. Dilations multiply this location and natural
+   transformations preserve it.
+3. [ScalingModel](ArithmeticTensor/ScalingModel.lean) and
+   [ScalingClassification](ArithmeticTensor/ScalingClassification.lean)
+   recover every point from a monotone additive map $H\to\mathbb R$.
+   If $nx=mu$, then the location of $x$ is $m/n$ times that of $u$.
+   Restricting the positive cone by location gives a natural isomorphism
+   on all opens. [ScalingStrata](ArithmeticTensor/ScalingStrata.lean)
+   splits the result according to whether the map is zero or strictly
+   increasing. [ScalingPoints](ArithmeticTensor/ScalingPoints.lean)
+   proves the displayed fiber formulas and the multiplication maps.
+4. [SiteFibers](ArithmeticTensor/SiteFibers.lean) and
+   [SiteGeometric](ArithmeticTensor/SiteGeometric.lean) prove the comparison
+   for any small site in the chosen universe. A left exact left adjoint to
+   sets extends along sheafification. Restriction to representables gives
+   a flat functor, and covering sieve inclusions become isomorphisms under
+   sheafification. The comparison with the original inverse image is
+   natural on every sheaf. This proof also covers sites where representable
+   presheaves need sheafification.
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -355,6 +418,7 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | General points | `CategoryTheory.Sites.Point.Skyscraper`, `CategoryTheory.Sites.Limits`, `CategoryTheory.Limits.Preserves.Finite`, `CategoryTheory.Limits.Types.Products` | The geometric adjunction, finite limits and product comparison |
 | Direct images | `Algebra.Module.TransferInstance`, `Algebra.Ring.TransferInstance` | Transport algebra along the adjunction on sections and along the equivalence with functions |
 | Arithmetic Site | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Category`, `Data.PNat.Basic` | Positive integer action, category of elements and site point morphisms |
+| Scaling Site | `Topology.Instances.NNReal.Lemmas`, `Topology.Sets.Opens`, `CategoryTheory.Sums.Basic`, `CategoryTheory.Sites.LeftExact` | Dilation continuity, open covers, the two summands and left exact sheafification |
 | Geometric inverse images | `CategoryTheory.Limits.Preserves.Shapes.Equalizers`, `CategoryTheory.Limits.Types.Equalizers` | Lifting equalities to a common refinement |
 | Rational coordinates and prime example | `RingTheory.Coprime.Lemmas`, `Data.Nat.Prime.Basic`, `Tactic.Ring` | Reduced fractions, Bézout coefficients and divisors of prime powers |
 | Rank-one subgroups | `Algebra.Order.Field.Rat`, `Algebra.Order.Monoid.Submonoid`, `Algebra.Group.End` | Rational denominators, subgroup orders and additive automorphisms |
@@ -385,13 +449,15 @@ for number fields on the full quotient. The proof uses an étale model for
 topological group actions. Milestone 4b proves the comparison for
 arbitrary semiringed topoi on page 5. Milestone 5a covers the Arithmetic
 Site point classification, Frobenius action, scalar stalk and tensor
-stabilizers, including the prime example. A specialization of the adèle
+stabilizers, including the prime example. Milestone 5b covers the
+Scaling Site and the classification of geometric points and their morphisms.
+A specialization of the adèle
 calculation to global function fields would need a model of their full
 adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 5b. Scaling Site (pp. 4–5) | 3–5a | `CategoryTheory.Sites.Point.Basic`, `Topology.Sets.Opens`, `Analysis.Convex.Function` | Define the dilation site and its sheaf of integral-slope convex functions. Identify the embedded and zero-supported points, calculate their scalar stalks and prove the stabilizer descriptions. Keep the finite idèlic unit quotient explicit. |
+| 5c. Scaling Site scalars (pp. 4–5) | 5b | `CategoryTheory.Sites.Point.Basic`, `Topology.Sets.Opens`, `Analysis.Convex.Function` | Define the sheaf of integral-slope convex functions, calculate its two scalar stalks and prove the evaluated stabilizer descriptions. Keep the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
 The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
@@ -411,7 +477,8 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.CategoryTheory.SingleObj Mathlib.CategoryTheory.Sites.Point.Category Mathlib.Data.PNat.Basic \
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers Mathlib.CategoryTheory.Limits.Types.Equalizers \
     Mathlib.Algebra.Ring.Subsemiring.Basic Mathlib.RingTheory.Coprime.Lemmas Mathlib.Data.Nat.Prime.Basic \
-    Mathlib.Tactic.Ring \
+    Mathlib.Tactic.Ring Mathlib.CategoryTheory.Sums.Basic Mathlib.CategoryTheory.Sites.LeftExact \
+    Mathlib.Topology.Instances.NNReal.Lemmas \
     Mathlib.CategoryTheory.Sites.Point.Skyscraper Mathlib.CategoryTheory.Sites.Limits \
     Mathlib.CategoryTheory.Limits.Preserves.Finite Mathlib.CategoryTheory.Limits.Types.Products \
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal \
@@ -438,6 +505,8 @@ checks the small-site theorem, the action on germs, and the Mathlib monoidal
 interface. Over the topos of sets it proves that two evaluations are tensor
 isomorphic exactly when their characters agree. For the Arithmetic Site
 it checks both point conventions, the negative integer germ, the character
-condition, and the reciprocal multiplier at exponent $-1$. It prints the
+condition, and the reciprocal multiplier at exponent $-1$. For the Scaling Site it checks both equivalences, the empty
+cover, the two fiber formulas, morphisms between points and the two
+automorphism groups. It prints the
 axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.

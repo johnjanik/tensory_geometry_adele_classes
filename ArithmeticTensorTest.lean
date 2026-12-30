@@ -219,6 +219,56 @@ example (p : ℕ) :
 
 end ArithmeticSiteTests
 
+noncomputable section ScalingSiteTests
+
+open CategoryTheory ScalingSite
+open ArithmeticSite (OrderedRankOne)
+
+-- These are equivalences with all morphisms, including proper inclusions.
+example : (OrderedRankOne ⊕ Embedded) ≌ SitePointᵒᵖ := siteClassification
+example : (OrderedRankOne ⊕ Embedded) ≌ SiteGeometry.InverseImage topology :=
+  Geometric.classification
+
+example (P : Sets ⥤ Type) [P.IsLeftAdjoint] [Limits.PreservesFiniteLimits P] :
+    (∃ H : OrderedRankOne, Nonempty (Zero.inverseImage H ≅ P)) ∨
+      ∃ S : Embedded, Nonempty (S.inverseImage ≅ P) :=
+  Geometric.cases P
+
+-- The empty cover forces the fiber over the empty open to be empty.
+example (p : SitePoint) : IsEmpty (p.fiber.obj ⟨⊥⟩) := by
+  constructor
+  intro x
+  obtain ⟨t, ht⟩ := lives_nonempty p (push p ⟨⊥⟩ x) (U := ⟨⊥⟩) ⟨x, rfl⟩
+  exact ht
+
+example (S : Embedded) (U : Domain) :
+    S.model.point.fiber.obj U ≃ {t : Ray // (t : ℝ) ∈ S.val ∧ 0 < t ∧ t ∈ U.opens} :=
+  S.fiberEquiv U
+
+example (H : OrderedRankOne) (U : Domain) (hu : 0 ∉ U.opens) :
+    IsEmpty ((Zero.model H).point.fiber.obj U) := Zero.empty H hu
+
+example (H : OrderedRankOne) :
+    (Zero.model H).point.fiber.obj whole ≃ {x : H.obj // 0 < x} :=
+  Zero.fiberEquiv H (U := whole) trivial
+
+example (S T : Embedded) : Nonempty (S.inverseImage ⟶ T.inverseImage) ↔ S.val ≤ T.val :=
+  S.inverseImageHom_iff T
+
+example (S T : Embedded) : Nonempty (S.inverseImage ≅ T.inverseImage) ↔ S = T :=
+  S.inverseImageIso_iff T
+
+example (S : Embedded) : Subsingleton (Aut S.inverseImage) := S.inverseImageAut
+
+example (H K : OrderedRankOne) : (H.obj ≃+o K.obj) ≃ (Zero.inverseImage H ≅ Zero.inverseImage K) :=
+  Zero.inverseImageIso H K
+
+example (H : OrderedRankOne) (S : Embedded) :
+    IsEmpty (Zero.inverseImage H ⟶ S.inverseImage) ∧ IsEmpty (S.inverseImage ⟶ Zero.inverseImage H) :=
+  ⟨Geometric.no_from_zero H S, Geometric.no_to_zero S H⟩
+
+end ScalingSiteTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -263,7 +313,21 @@ run_cmd do
       ``ArithmeticSite.Valued.tensorAut_cases, ``ArithmeticSite.Valued.booleanTensorAut,
       ``ArithmeticSite.Valued.inclusionTensorAut, ``ArithmeticSite.Prime.powers,
       ``ArithmeticSite.Prime.booleanAut, ``ArithmeticSite.Prime.booleanAut_scale,
-      ``ArithmeticSite.Prime.inclusionAut] do
+      ``ArithmeticSite.Prime.inclusionAut,
+      ``SiteGeometry.inverseImagesFullyFaithful, ``SiteGeometry.flat, ``SiteGeometry.cover_iso,
+      ``SiteGeometry.comparison, ``SiteGeometry.equivalence,
+      ``ScalingSite.topology, ``ScalingSite.total_flat, ``ScalingSite.push_injective,
+      ``ScalingSite.lives_iff, ``ScalingSite.location_act, ``ScalingSite.location_natural,
+      ``ScalingSite.Model.point, ``ScalingSite.Model.transform_surjective,
+      ``ScalingSite.normalizedIso, ``ScalingSite.classification, ``ScalingSite.siteClassification,
+      ``ScalingSite.Embedded.fiberEquiv_map, ``ScalingSite.Embedded.aut_subsingleton,
+      ``ScalingSite.Zero.empty, ``ScalingSite.Zero.fiberEquiv_map, ``ScalingSite.Zero.siteMap_apply,
+      ``ScalingSite.Zero.isoEquiv, ``ScalingSite.Zero.autEquiv,
+      ``ScalingSite.Geometric.classification, ``ScalingSite.Geometric.cases,
+      ``ScalingSite.Geometric.no_from_zero, ``ScalingSite.Geometric.no_to_zero,
+      ``ScalingSite.Embedded.inverseImageHom_iff, ``ScalingSite.Embedded.inverseImageIso_iff,
+      ``ScalingSite.Embedded.inverseImageAut, ``ScalingSite.Zero.inverseImageIso,
+      ``ScalingSite.Zero.inverseImageHom_germ, ``ScalingSite.Zero.inverseImageAut] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -286,3 +350,8 @@ run_cmd do
 #print axioms ArithmeticTensor.ArithmeticSite.Valued.fiberEquivalence
 #print axioms ArithmeticTensor.ArithmeticSite.Valued.tensorAut_cases
 #print axioms ArithmeticTensor.ArithmeticSite.Prime.booleanAut_scale
+#print axioms ArithmeticTensor.SiteGeometry.equivalence
+#print axioms ArithmeticTensor.ScalingSite.siteClassification
+#print axioms ArithmeticTensor.ScalingSite.Geometric.classification
+#print axioms ArithmeticTensor.ScalingSite.Embedded.inverseImageAut
+#print axioms ArithmeticTensor.ScalingSite.Zero.inverseImageAut
