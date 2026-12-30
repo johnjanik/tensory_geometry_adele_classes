@@ -1,7 +1,6 @@
 module
 
 public import ArithmeticTensor.Idele
-public import ArithmeticTensor.Generators
-public import ArithmeticTensor.Pairing
+public import ArithmeticTensor.FiberGroupoid
 
 /-! # Tensor geometry of adèle classes -/
