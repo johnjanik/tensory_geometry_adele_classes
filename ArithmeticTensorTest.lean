@@ -267,6 +267,29 @@ example (H : OrderedRankOne) (S : Embedded) :
     IsEmpty (Zero.inverseImage H ⟶ S.inverseImage) ∧ IsEmpty (S.inverseImage ⟶ Zero.inverseImage H) :=
   ⟨Geometric.no_from_zero H S, Geometric.no_to_zero S H⟩
 
+-- A character over the tropical base is unique and loses slope information.
+example (A : Model) :
+    ∃! χ : A.stalk scalars.obj →+* TropicalReal, A.FixesConstants χ :=
+  A.existsUnique_character
+
+example (A : Model) : ¬ Function.Injective A.character := A.character_not_injective
+
+example : Core (OrderedRankOne ⊕ Embedded) ≌ Valued := Valued.classification
+
+example (S : Embedded) : Subsingleton (Aut S.model.evaluated) := S.tensorAut
+
+example (H : OrderedRankOne) : Aut (Zero.model H).evaluated ≃* Aut H := Zero.tensorAut H
+
+example (H K : OrderedRankOne) :
+    (Zero.model H).valued.TensorIso (Zero.model K).valued ≃ (H.obj ≃+o K.obj) :=
+  Zero.tensorIso H K
+
+example (S T : Embedded) : Nonempty (S.model.valued.TensorIso T.model.valued) ↔ S = T :=
+  S.tensorIso_iff T
+
+example (H : OrderedRankOne) (S : Embedded) :
+    IsEmpty ((Zero.model H).valued.TensorIso S.model.valued) := no_mixed_tensorIso H S
+
 end ScalingSiteTests
 
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
@@ -327,7 +350,15 @@ run_cmd do
       ``ScalingSite.Geometric.no_from_zero, ``ScalingSite.Geometric.no_to_zero,
       ``ScalingSite.Embedded.inverseImageHom_iff, ``ScalingSite.Embedded.inverseImageIso_iff,
       ``ScalingSite.Embedded.inverseImageAut, ``ScalingSite.Zero.inverseImageIso,
-      ``ScalingSite.Zero.inverseImageHom_germ, ``ScalingSite.Zero.inverseImageAut] do
+      ``ScalingSite.Zero.inverseImageHom_germ, ``ScalingSite.Zero.inverseImageAut,
+      ``Topos.Scalars.map, ``ScalingSite.Chart.pull, ``ScalingSite.Chart.continuous,
+      ``ScalingSite.isSheaf, ``ScalingSite.scalars, ``ScalingSite.Model.character,
+      ``ScalingSite.Model.character_natural, ``ScalingSite.Model.existsUnique_character,
+      ``ScalingSite.Model.character_not_injective, ``ScalingSite.Valued.classification,
+      ``ScalingSite.Embedded.character_germ, ``ScalingSite.Zero.character_germ,
+      ``ScalingSite.Model.reconstruction, ``ScalingSite.Embedded.tensorIso_iff,
+      ``ScalingSite.Embedded.tensorAut, ``ScalingSite.Zero.tensorIso,
+      ``ScalingSite.Zero.tensorAut, ``ScalingSite.no_mixed_tensorIso] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -355,3 +386,8 @@ run_cmd do
 #print axioms ArithmeticTensor.ScalingSite.Geometric.classification
 #print axioms ArithmeticTensor.ScalingSite.Embedded.inverseImageAut
 #print axioms ArithmeticTensor.ScalingSite.Zero.inverseImageAut
+#print axioms ArithmeticTensor.ScalingSite.isSheaf
+#print axioms ArithmeticTensor.ScalingSite.Valued.classification
+#print axioms ArithmeticTensor.ScalingSite.Model.character_not_injective
+#print axioms ArithmeticTensor.ScalingSite.Embedded.tensorAut
+#print axioms ArithmeticTensor.ScalingSite.Zero.tensorAut

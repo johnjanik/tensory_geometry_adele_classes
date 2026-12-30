@@ -2,6 +2,7 @@ module
 
 public import ArithmeticTensor.ArithmeticGeometric
 public import ArithmeticTensor.ArithmeticStalk
+public import ArithmeticTensor.PointScalarMap
 
 /-!
 # Tropical-valued Arithmetic Site points (pages 4–5)
@@ -26,22 +27,8 @@ open Limits
 /-- Naturality on generalized elements ensures that changing the
 inverse image induces a homomorphism of the scalar stalks. -/
 def scalarMap {P Q : Sets ⥤ Type} [PreservesFiniteLimits P] [PreservesFiniteLimits Q]
-    (η : P ⟶ Q) : P.obj scalars.obj →+* Q.obj scalars.obj where
-  toFun := η.app scalars.obj
-  map_zero' := by
-    have h := η.naturality_apply (0 : scalars.obj ⟶ scalars.obj) 0
-    rwa [Topos.Scalars.eval_zero, Topos.Scalars.eval_zero] at h
-  map_one' := by
-    have h := η.naturality_apply (1 : scalars.obj ⟶ scalars.obj) 0
-    rwa [Topos.Scalars.eval_one, Topos.Scalars.eval_one] at h
-  map_add' a b := by
-    obtain ⟨U, t, f, g, rfl, rfl⟩ := Topos.samples₂ P a b
-    rw [← Topos.Scalars.eval_add, η.naturality_apply, Topos.Scalars.eval_add,
-      η.naturality_apply, η.naturality_apply]
-  map_mul' a b := by
-    obtain ⟨U, t, f, g, rfl, rfl⟩ := Topos.samples₂ P a b
-    rw [← Topos.Scalars.eval_mul, η.naturality_apply, Topos.Scalars.eval_mul,
-      η.naturality_apply, η.naturality_apply]
+    (η : P ⟶ Q) : P.obj scalars.obj →+* Q.obj scalars.obj :=
+  scalars.map η
 
 structure Valued where
   H : RankGroup

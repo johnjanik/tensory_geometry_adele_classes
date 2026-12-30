@@ -267,6 +267,65 @@ noncomputable example (H K : OrderedRankOne) :
    natural on every sheaf. This proof also covers sites where representable
    presheaves need sheafification.
 
+#### Tropical points and tensor automorphisms on the Scaling Site
+
+[ScalingFunctions](ArithmeticTensor/ScalingFunctions.lean) uses local finite
+maxima of functions $t\mapsto a+kt$ with $a\in\mathbb R$ and $k\in\mathbb Z$.
+The empty maximum gives tropical zero. Pullback by $n$ multiplies each
+slope by $n$. [ScalingScalars](ArithmeticTensor/ScalingScalars.lean) proves
+descent for every covering sieve and supplies the internal commutative
+semiring used by the page 5 theorem.
+
+For a label $x$ over $U$ and a section $s$ on $U$, the character is
+
+$
+\chi([x,s])=s(\operatorname{loc}(x)).
+$
+
+[ScalingEvaluation](ArithmeticTensor/ScalingEvaluation.lean) proves this
+formula descends to a semiring homomorphism on the stalk and commutes with
+every map of inverse images between models. At an embedded point the
+location is the real label itself. At zero it is independent of the label.
+
+[ScalingConstants](ArithmeticTensor/ScalingConstants.lean) and
+[ScalingCharacters](ArithmeticTensor/ScalingCharacters.lean) prove that
+**fixing tropical constants** determines this character uniquely. A strict
+inequality against a constant persists on a neighborhood. Applying the
+character to the corresponding maximum shows that its value lies on
+the same side of every separating constant as evaluation. At every point
+a line of slope one and the constant with that value have distinct germs,
+so evaluation loses information.
+
+[ScalingValued](ArithmeticTensor/ScalingValued.lean) transports the result to
+arbitrary inverse images, using the scalar map shared with the Arithmetic
+Site in [PointScalarMap](ArithmeticTensor/PointScalarMap.lean). The groupoid
+of points over $\mathbb T$ is the core of the two summands above. The
+constant condition is specific to this relative statement. The geometric
+classification made no assumption about a character.
+
+[ScalingReconstruction](ArithmeticTensor/ScalingReconstruction.lean) now
+applies the general theorem to **all** internal semimodules. For the
+canonical evaluations every inverse-image isomorphism respects the
+character. Thus the same two automorphism results hold for tensor fibers
+with the group operation given by composition.
+
+```lean
+import ArithmeticTensor
+
+open CategoryTheory ArithmeticTensor ArithmeticTensor.ScalingSite
+open ArithmeticTensor.ArithmeticSite (OrderedRankOne)
+
+noncomputable example : Core (OrderedRankOne ⊕ Embedded) ≌ Valued :=
+  Valued.classification
+
+example (S : Embedded) : Subsingleton (Aut S.model.evaluated) :=
+  S.tensorAut
+
+noncomputable example (H : OrderedRankOne) :
+    Aut (Zero.model H).evaluated ≃* Aut H :=
+  Zero.tensorAut H
+```
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -418,7 +477,7 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | General points | `CategoryTheory.Sites.Point.Skyscraper`, `CategoryTheory.Sites.Limits`, `CategoryTheory.Limits.Preserves.Finite`, `CategoryTheory.Limits.Types.Products` | The geometric adjunction, finite limits and product comparison |
 | Direct images | `Algebra.Module.TransferInstance`, `Algebra.Ring.TransferInstance` | Transport algebra along the adjunction on sections and along the equivalence with functions |
 | Arithmetic Site | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Category`, `Data.PNat.Basic` | Positive integer action, category of elements and site point morphisms |
-| Scaling Site | `Topology.Instances.NNReal.Lemmas`, `Topology.Sets.Opens`, `CategoryTheory.Sums.Basic`, `CategoryTheory.Sites.LeftExact` | Dilation continuity, open covers, the two summands and left exact sheafification |
+| Scaling Site | `Topology.Instances.NNReal.Lemmas`, `Topology.Sets.Opens`, `CategoryTheory.Sums.Basic`, `CategoryTheory.Core`, `CategoryTheory.Sites.LeftExact` | Dilation continuity, open covers, the two summands and left exact sheafification |
 | Geometric inverse images | `CategoryTheory.Limits.Preserves.Shapes.Equalizers`, `CategoryTheory.Limits.Types.Equalizers` | Lifting equalities to a common refinement |
 | Rational coordinates and prime example | `RingTheory.Coprime.Lemmas`, `Data.Nat.Prime.Basic`, `Tactic.Ring` | Reduced fractions, Bézout coefficients and divisors of prime powers |
 | Rank-one subgroups | `Algebra.Order.Field.Rat`, `Algebra.Order.Monoid.Submonoid`, `Algebra.Group.End` | Rational denominators, subgroup orders and additive automorphisms |
@@ -450,14 +509,14 @@ topological group actions. Milestone 4b proves the comparison for
 arbitrary semiringed topoi on page 5. Milestone 5a covers the Arithmetic
 Site point classification, Frobenius action, scalar stalk and tensor
 stabilizers, including the prime example. Milestone 5b covers the
-Scaling Site and the classification of geometric points and their morphisms.
-A specialization of the adèle
-calculation to global function fields would need a model of their full
+Scaling Site, all geometric points and their morphisms, the structure
+semiring, points over the tropical base and evaluated tensor automorphisms.
+A specialization of the adèle calculation to global function fields would need a model of their full
 adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 5c. Scaling Site scalars (pp. 4–5) | 5b | `CategoryTheory.Sites.Point.Basic`, `Topology.Sets.Opens`, `Analysis.Convex.Function` | Define the sheaf of integral-slope convex functions, calculate its two scalar stalks and prove the evaluated stabilizer descriptions. Keep the finite idèlic unit quotient explicit. |
+| 5c. Scaling Site stalk presentations (pp. 4–5) | 5b | `CategoryTheory.Sites.Point.Basic`, `Topology.Sets.Opens`, `Analysis.Convex.Function` | Identify the embedded stalk with germs at $1$ of slopes in $H$ and the zero stalk with the lexicographic $(\mathbb R\times H)_{\max}$. Relate evaluation to these presentations. Keep the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
 The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
@@ -478,7 +537,7 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers Mathlib.CategoryTheory.Limits.Types.Equalizers \
     Mathlib.Algebra.Ring.Subsemiring.Basic Mathlib.RingTheory.Coprime.Lemmas Mathlib.Data.Nat.Prime.Basic \
     Mathlib.Tactic.Ring Mathlib.CategoryTheory.Sums.Basic Mathlib.CategoryTheory.Sites.LeftExact \
-    Mathlib.Topology.Instances.NNReal.Lemmas \
+    Mathlib.Topology.Instances.NNReal.Lemmas Mathlib.CategoryTheory.Core \
     Mathlib.CategoryTheory.Sites.Point.Skyscraper Mathlib.CategoryTheory.Sites.Limits \
     Mathlib.CategoryTheory.Limits.Preserves.Finite Mathlib.CategoryTheory.Limits.Types.Products \
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal \
@@ -505,8 +564,9 @@ checks the small-site theorem, the action on germs, and the Mathlib monoidal
 interface. Over the topos of sets it proves that two evaluations are tensor
 isomorphic exactly when their characters agree. For the Arithmetic Site
 it checks both point conventions, the negative integer germ, the character
-condition, and the reciprocal multiplier at exponent $-1$. For the Scaling Site it checks both equivalences, the empty
-cover, the two fiber formulas, morphisms between points and the two
-automorphism groups. It prints the
-axioms of the central results and rejects any axiom outside `propext`,
+condition, and the reciprocal multiplier at exponent $-1$.
+For the Scaling Site it checks the empty cover, the two fiber formulas,
+all three classifications, morphisms between points, uniqueness and
+noninjectivity of evaluation, and the tensor automorphism groups.
+It prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
