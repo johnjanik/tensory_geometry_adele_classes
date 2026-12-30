@@ -1,6 +1,5 @@
 module
 
-public import ArithmeticTensor.Idele
-public import ArithmeticTensor.FiberGroupoid
+public import ArithmeticTensor.AdeleReconstruction
 
 /-! # Tensor geometry of adèle classes -/

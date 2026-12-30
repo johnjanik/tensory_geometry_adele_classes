@@ -57,7 +57,10 @@ run_cmd do
       ``ideleFunctor_iso_iff, ``ESheaf.glue, ``ESheaf.omega, ``ESheaf.shiftIso,
       ``ESheaf.Free.fiberEquiv, ``ESheaf.Free.fromSection, ``ESheaf.Free.inclusion_basis,
       ``ESheaf.unitEquiv, ``ESheaf.shift_isTensor, ``ESheaf.Unital.on_germ,
-      ``ESheaf.isTensor_iff_unital, ``ESheaf.reconstruction, ``ESheaf.reconstructionEquivalence] do
+      ``ESheaf.isTensor_iff_unital, ``ESheaf.reconstruction, ``ESheaf.reconstructionEquivalence,
+      ``ContinuousScalars.sections_iff, ``tropicalContinuousMul, ``adeleReconstruction,
+      ``adeleReconstruction_apply, ``adeleFiberGroupoidEquivalence, ``adeleAutZero,
+      ``adeleAutSubsingleton] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -67,3 +70,4 @@ run_cmd do
 #print axioms ArithmeticTensor.adeleTransportEquiv
 #print axioms ArithmeticTensor.ideleFunctor_iso_iff
 #print axioms ArithmeticTensor.ESheaf.reconstructionEquivalence
+#print axioms ArithmeticTensor.adeleFiberGroupoidEquivalence
