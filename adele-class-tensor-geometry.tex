@@ -1,0 +1,330 @@
+% Compile with pdfLaTeX. Standalone typesetting of the mathematical note.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,left=20mm,right=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathrsfs}
+\usepackage[noBBpl]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,booktabs,array,ragged2e,xcolor}
+\definecolor{ink}{HTML}{162F43}
+\definecolor{body}{HTML}{233542}
+\definecolor{sea}{HTML}{006E69}
+\definecolor{lite}{HTML}{EDF6F3}
+\definecolor{rule}{HTML}{B6CECC}
+\definecolor{red}{HTML}{A34D2E}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,pdfborder={0 0 0}]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{sea}ARITHMETIC GEOMETRY}
+\fancyhead[R]{\sffamily\footnotesize\color{red}Tensor geometry of adèle classes}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\emergencystretch}{2.3em}
+\setlength{\jot}{4pt}
+\linespread{1.075}
+\newcommand{\A}{\mathbb A}
+\newcommand{\B}{\mathbb B}
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\M}{\mathbb N^\times}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\C}{\mathcal C}
+\newcommand{\V}{\mathcal V}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\ar}{\mathscr A}
+\newcommand{\scal}{\mathscr S}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\SMod}{\mathsf{SMod}}
+\newcommand{\Rep}{\mathsf{Rep}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Iso}{\operatorname{Isom}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\sline}[1]{\par\addvspace{7pt}{\sffamily\bfseries\fontsize{13}{16}\selectfont\color{sea}#1\par}\nopagebreak\vspace{-2.2pt}}
+\newcommand{\heading}[1]{{\noindent\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont #1\par}\nobreak\vskip2.3pt}
+\newcommand{\lead}[1]{{\noindent\fontsize{12}{16}\selectfont\color{ink}#1\par}\nobreak\vskip2pt}
+\newcommand{\lab}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\emphlab}[1]{{\sffamily\bfseries\color{red}#1}}
+\newcommand{\focus}[1]{\par\addvspace{6pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{lite}{\parbox{\dimexpr\linewidth-18pt}{\color{ink}#1}}\par\endgroup\addvspace{4pt}}
+\newcommand{\eqfocus}[1]{\focus{\centering\(\displaystyle #1\)}}
+\newcommand{\pp}[1]{\par\smallskip\textbf{\color{ink}#1}\enspace}
+\newcommand{\minihead}[1]{{\sffamily\bfseries\fontsize{9.2}{11}\selectfont\color{sea}#1}}
+\newcommand{\startpage}[1]{\clearpage\heading{#1}}
+\newcommand{\egrp}{\operatorname{Isom}_{\T}^{\otimes}}
+\newcommand{\autt}{\operatorname{Aut}_{\T}^{\otimes}}
+\newcommand{\HH}{\mathscr H}
+\newcommand{\flt}{\mathrm{fr}}
+\newcommand{\Hor}{\rule{0pt}{10pt}}
+\begin{document}
+\color{body}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\heading{Tensor geometry of adèle classes}
+\lead{A groupoid of fiber functors records how a tensor moves between representatives of an adèle class. Restricting to one fiber gives its isotropy group.}
+\sline{Which space is the base?}
+For a global field $K$, keep the action of $K^\times$ on the adèles, including the arrows between representatives. The quotient stack $[\A_K/K^\times]$ has the presentation
+\[
+   \G_K=K^\times\ltimes\A_K\rightrightarrows\A_K,
+   \qquad (k,a)\colon a\longrightarrow ka .
+\]
+The Arithmetic Site $\ar$ and the Scaling Site $\scal$ describe a particular sector for the rationals. With $\T=\R_{\max}$, the Connes--Consani point theorems [1, 2] give bijections of isomorphism classes
+\eqfocus{\pi_0\operatorname{Pt}_{\T}(\ar)\ \simeq\ \pi_0\operatorname{Pt}_{\T}(\scal)\ \simeq\
+  \Q^\times\backslash\A_{\Q}/\widehat{\Z}^{\,\times}.}
+Here $\pi_0$ takes isomorphism classes. The right quotient removes the action of the finite idèlic units. The bijections alone give no equivalence of representation categories.
+
+\sline{Five parts of a tensor model}
+\vspace{2pt}
+{\renewcommand{\arraystretch}{1.02}\setlength{\tabcolsep}{0pt}\setlength{\parskip}{0pt}\small
+\newcommand{\celltxt}[1]{\parbox[t]{.385\textwidth}{\raggedright #1\strut}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\minihead{DATA} & \minihead{FULL QUOTIENT} & \minihead{ARITHMETIC OR SCALING SITE}\\
+\midrule
+\lab{Category} & \celltxt{Equivariant sheaves of tropical\\semimodules} & \celltxt{Semimodule sheaves over\\the structure semiring}\\
+\addlinespace[3.5pt]
+\lab{Fiber functor} & \celltxt{Evaluate the stalk at $a\in\A_K$\\over $\T$} & \celltxt{Pull back along a tropical point\\$(p,\chi)$}\\
+\addlinespace[3.5pt]
+\lab{Structure} & \celltxt{Symmetric tensor product over\\the scalar sheaf} & \celltxt{Idempotent addition on morphisms\\and a rigid subcategory}\\
+\addlinespace[3.5pt]
+\lab{Dual object} & \celltxt{Action groupoid for the family\\of all adèle fibers} & \celltxt{Tropical points and compatible\\isomorphisms}\\
+\addlinespace[3.5pt]
+\lab{Representations} & \celltxt{Transport maps along the arrows\\$a\mapsto ka$} & \celltxt{Frobenius-semilinear actions\\or dilation maps on sheaves}\\
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+The duals in the table use \textbf{all} semimodule sheaves. Pages 3 and 5 prove these identifications. Pages 6 and 7 compute how the answer changes for a finite free subcategory.
+
+\sline{What changes with the scalars?}
+Here $\mathbb F_1$ describes a geometric perspective. The actual coefficients are idempotent semirings, starting with the Boolean semifield $\B=\{-\infty,0\}$ inside the max-plus semifield $\T$. Addition of parallel maps satisfies $f+f=f$. In particular, ordinary additive inverses would force $f=0$.
+
+There is no unital semiring map $\Z\to\T$. The equality $1+(-1)=0$ would require a maximum containing $0$ to be $-\infty$. Passing from an integral tensor to this setting requires extra data, such as a choice of valuation or a new equivariant section.
+\vfill
+\focus{\lab{Scope.} The sites and the transformation groupoid are established constructions. The coefficient choice for the full quotient, the fiber calculations and the finite free models specify the framework developed here. They do not presume a general Tannakian equivalence over $\mathbb F_1$.}
+
+\startpage{Representations on the full quotient}
+\lead{Let $X=\A_K$ and $\Gamma=K^\times$ with $\Gamma$ discrete. A representation assigns a sheaf to $X$ and an invertible transport map to every multiplication arrow.}
+\sline{Scalars and equivariance}
+Use the tropical semifield $\T=(\R\cup\{-\infty\},\max,+)$ with its order topology. Its zero is $-\infty$ and its unit is $0$. Choose
+$\OO_X(U)=C^0(U,\T)$, with pointwise operations and pullback along multiplication. This choice makes local absolute values into continuous tropical sections. Define
+\eqfocus{\C_K=\SMod_{\OO_X}\bigl(\mathsf{Sh}_{\Gamma}(X)\bigr),
+\qquad \V_K=\{E\in\C_K\mid E\text{ is finite locally free on }X\}.}
+An object $E$ has transport $\rho_k(a)$ from the stalk at $a$ to the stalk at $ka$, semilinear for the induced isomorphism on scalar germs. These maps come from sheaf isomorphisms. On evaluated fibers these maps satisfy
+\[
+ \rho_{1}(a)=I,\qquad
+ \rho_{k\ell}(a)=\rho_k(\ell a)\rho_\ell(a).
+\]
+Morphisms are equivariant $\OO_X$-linear maps. The tensor product is over $\OO_X$ with diagonal action, and the unit is $\OO_X$. On $\V_K$ the dual is $\mathcal H\!om_{\OO_X}(E,\OO_X)$ with inverse-transpose transport. Invertible tropical matrices permute coordinates and translate their finite weights.
+
+\sline{A family of fiber functors}
+For each $a\in X$ let $\mathrm{ev}_a$ evaluate a scalar germ. Define the strong symmetric monoidal functor
+\[
+ \omega_a(E)=\T\otimes_{\OO_{X,a},\,\mathrm{ev}_a}E_a
+ \quad\in\quad \SMod_{\T}.
+\]
+A choice of representative supplies an actual fiber. Another representative gives a transport isomorphism. Forgetting equivariance to the underlying sheaf on $X$ is faithful. For locally free objects the family of evaluated fibers is jointly faithful, since a local matrix of continuous functions is determined by its values. A single evaluation need not be faithful.
+
+\sline{The noncommutative coordinate algebra}
+The same groupoid gives the complex crossed product $C_0(\A_K)\rtimes K^\times$ [3]. A complex covariant representation carries operators $(\pi,U)$ satisfying
+\[
+ U_k\pi(f)U_k^{-1}=\pi\bigl(f(k^{-1}\,\cdot\,)\bigr).
+\]
+The symmetric tensor product above uses the commutative sheaf of scalars and the diagonal groupoid action. The crossed product describes the analytic realization and has its own category of Hilbert space representations.
+
+\sline{Which tensors descend?}
+A tensor on the quotient is a morphism $t\colon\one\to E_1\otimes\cdots\otimes E_d$. On $X$, it is a section satisfying
+\[
+ t(ka)=(\rho_{1,k}(a)\otimes\cdots\otimes\rho_{d,k}(a))\,t(a).
+\]
+For a tensor between mixed powers one uses the dual transport on covariant factors. This description lets the tensor vary continuously with the adèle and keeps track of the change of trivialization. Page 8 works out a one-dimensional example at a place of $K$.
+
+\startpage{Recovering the multiplication arrows}
+\lead{The chosen family $\{\omega_a\}_{a\in X}$ recovers the action groupoid as an abstract groupoid. This assertion uses the category $\C_K$ of all equivariant semimodule sheaves.}
+\eqfocus{\egrp(\omega_a,\omega_b)\ \cong\ \{k\in K^\times\mid ka=b\}.}
+Each $k$ on the right acts on every fiber by transport. We prove that each tensor isomorphism $\eta$ on the left comes from a unique $k$.
+
+\sline{1. Recover the multiplier}
+For any open $U\subset X$, form the equivariant étale space $\coprod_{g\in\Gamma}gU\to X$, with left translation of the labels. Let $P_U$ be the free $\OO_X$-semimodule sheaf on the corresponding sheaf of sets. Its evaluated fiber at $a$ has a basis
+\[
+  \{e_g\mid g^{-1}a\in U\}.
+\]
+For $P=P_X$, define a diagonal and counit on each basis element by $\Delta(e_g)=e_g\otimes e_g$ and $\epsilon(e_g)=1_{\T}$ in the fiber. These are induced by equivariant sheaf morphisms. A vector $v$ satisfying $\Delta(v)=v\otimes v$ and $\epsilon(v)=1_{\T}$ is precisely a basis vector. Two nonzero coordinates would produce an off-diagonal term, and the counit fixes the sole coefficient.
+
+Naturality and the tensor condition imply that $\eta_P$ permutes basis vectors. It commutes with every right translation of the labels, since these are equivariant maps. Thus $\eta_P(e_g)=e_{kg}$ for a unique $k$.
+
+\sline{2. Recover the target}
+Naturality for $P_U\to P$, and for the inverse transformation, shows that $e_1$ belongs to the source subspace exactly when $e_k$ belongs to the target subspace. Therefore
+\[
+       a\in U\quad\Longleftrightarrow\quad k^{-1}b\in U
+       \qquad\text{for every open }U.
+\]
+The space $X$ is Hausdorff, so $ka=b$. The argument only needs the $T_0$ separation axiom.
+
+\sline{3. Recover every component}
+A germ of $E$ at $a$ has a representative $s$ on some $U\ni a$. There is an equivariant map $P_U\to E$ taking the generator on $gU$ to the translate of $s$ by $g$. Naturality forces $\eta_E$ on this germ to equal transport by $k$. Images of germs generate the scalar-extended fiber, which proves uniqueness. Composition corresponds to multiplication in $\Gamma$.
+\smallskip
+\focus{\lab{Consequence.} At $a=0$ the isotropy is $K^\times$. At every $a\ne0$ it is trivial, since one component $a_v\ne0$ forces $k=1$ in $K_v$ and hence in $K$. To keep the topological presentation, give each fixed multiplier its copy of the source topology on $X$. The proof uses $P_X$, which has infinite rank for $K$ a global field.}
+
+\sline{Where the idèle classes act}
+Each idèle $u$ gives $a\mapsto ua$, commuting with $K^\times$. Multiplication by an element of $K^\times$ is naturally isomorphic to the identity on the quotient. Thus the idèle class group $\A_K^\times/K^\times$ acts by symmetries of the base up to natural isomorphism. This is a different role from transport between two representatives of the same class.
+
+\startpage{Sheaves on the two rational sites}
+\lead{Each site consists of a topos and a sheaf of semirings. On a semiringed topos $(\mathscr X,\OO)$ take $\C_{\mathscr X}=\SMod_{\OO}(\mathscr X)$ with its internal tensor product over $\OO$.}
+\sline{The Arithmetic Site}
+Connes and Consani define $\ar=(\widehat{\M},\Z_{\max})$, with $\M=\{1,2,\ldots\}$ acting by $\mathrm{Fr}_n(c)=nc$ on finite scalars and fixing $-\infty$. Here the hat denotes the presheaf topos. A representation is a $\Z_{\max}$-semimodule $E$ with additive maps $F_n$ satisfying
+\[
+ F_1=\id,\qquad F_{mn}=F_mF_n,\qquad F_n(cv)=\mathrm{Fr}_n(c)F_n(v).
+\]
+Morphisms commute with all $F_n$. The unit is the structure semiring with this action. Its endomorphisms are the global scalars fixed by all $\mathrm{Fr}_n$, namely $\B$. A point of the topos is a nonzero ordered rank-one group $H$, realizable as a subgroup of $\Q$. Its scalar stalk is $H_{\max}$. A $\T$-point also specifies a semiring map $\chi\colon H_{\max}\to\T$ [1].
+
+\sline{The Scaling Site}
+Put $I=[0,\infty)$, $d_n(t)=nt$. The topos is the category of sheaves on the dilation site $I\rtimes\M$. The structure sheaf $\OO_{\mathrm{sc}}$ consists locally of continuous convex piecewise affine functions with integer slopes, together with the tropical zero. The pullback of a section is $f(t)\mapsto f(nt)$ [2].
+
+A representation is a sheaf of $\OO_{\mathrm{sc}}$-semimodules on $I$ with compatible linear maps
+\[
+ \theta_n\colon d_n^*E\longrightarrow E,\qquad
+ \theta_{mn}=\theta_m\circ d_m^*\theta_n,\qquad\theta_1=\id.
+\]
+Here pullback includes extension of scalars. The unit has endomorphism semiring $\T$ since $f(nt)=f(t)$ and continuity at zero imply constancy. The monoid arrows need not be invertible. The dilation site includes its open-cover topology.
+
+\sline{The fiber and the rigid part}
+Given a point $p$ of the topos and a scalar map $\chi\colon p^*\OO\to\T$, use
+\eqfocus{\omega_{p,\chi}(E)=\T\otimes_{p^*\OO,\,\chi}p^*E.}
+This is strong symmetric monoidal. It can forget information about germs. For example, on the Scaling Site the value of a germ need not determine its two slopes. For duals, one can restrict to finite free underlying objects with invertible linearized structure maps. Pages 6 and 7 treat this choice explicitly.
+
+\sline{What a tropical point evaluates}
+At a nonzero embedded rank-one subgroup $H\subset\R$, the Scaling Site stalk consists of germs at $1$ with slopes in $H$. Its map to $\T$ evaluates the germ at $1$. In the component supported at $0$, an abstract rank-one ordered group $H$ gives the stalk $(\R\times H)_{\max}$ with lexicographic order. Its map to $\T$ projects onto the first coordinate. Both maps send $-\infty$ to $-\infty$ [2, §4].
+
+\focus{\lab{Dualizable objects.} With invertible linearized maps, the finite free dual has the inverse-transpose linearizations. The evaluation and coevaluation maps then commute with each action. A general semilinear endomorphism need not admit such an inverse.}
+
+\startpage{The dual of the sheaf category}
+\lead{For all semimodule sheaves the tensor dual has an intrinsic description in terms of points. The following argument applies to both sites.}
+\sline{From tensor isomorphisms to isomorphisms of points}
+Let $x=(p,\chi)$ and $y=(q,\psi)$ be $\T$-valued points of a semiringed Grothendieck topos $(\mathscr X,\OO)$. Write $\omega_x,\omega_y$ for their scalar-extended fibers on $\C_{\mathscr X}$. Then
+\eqfocus{\egrp(\omega_x,\omega_y)\ \simeq\
+ \{\alpha\colon p^*\xrightarrow{\sim}q^*\mid\psi\circ\alpha_{\OO}=\chi\}.}
+On the right, the inverse image functors act on the entire underlying topos of sets. We use ordinary $\T$-linear components on the left.
+
+\pp{Proof.} For a sheaf of sets $S$, form the free semimodule $\OO[S]$. Inverse image preserves finite products and colimits, so its evaluated fiber is the free $\T$-semimodule on $p^*S$. The diagonal and terminal maps of $S$ give the comultiplication and counit of page 3. Their normalized group-like elements recover exactly $p^*S$. Hence a tensor isomorphism recovers bijections $p^*S\to q^*S$, natural in $S$.
+
+The map $\OO[\OO]\to\OO$ taking a generator to its label forces $\psi\circ\alpha_\OO=\chi$. For every semimodule $E$, use the analogous map from the free object on its underlying set sheaf to $E$. After taking fibers the images of its generators span $\omega_x(E)$. This proves uniqueness. Conversely, a compatible $\alpha$ induces $c\otimes e\mapsto c\otimes\alpha_E(e)$, well defined by scalar compatibility and monoidal by construction. \hfill$\square$
+
+\sline{What this groupoid sees on the Arithmetic Site}
+Write a point as $(H,\chi)$ as on page 4. An arrow to $(H',\chi')$ is an order isomorphism $u\colon H\to H'$ with $\chi'\circ u_{\max}=\chi$. This uses the classification of topos points [1, §2]. For $H\subset\Q$ the automorphism group is
+\[
+ \autt(\omega_{H,\chi})=
+ \begin{cases}
+   \{1\},&\chi|_H\text{ is injective},\\
+   \{r\in\Q_{>0}^{\times}\mid rH=H\},&\chi(H)=\{0\}.
+ \end{cases}
+\]
+These exhaust the cases because $H$ has rank one. An additive map to $\R$ is determined by its value on any nonzero element. An order automorphism is multiplication by a positive rational after identifying $H$ with a subgroup of $\Q$.
+
+\focus{\lab{Example.} For $H=\Z[1/p]$ and the Boolean-valued point, the automorphism group is $p^\Z$. For the inclusion $H\hookrightarrow\R$, it is trivial. The external scaling flow has the periodic orbit $\R_{>0}/p^\Z$ through this embedded subgroup. Its period group and the automorphisms of the evaluated fiber concern different actions.}
+
+\sline{The same distinction on the Scaling Site}
+For an embedded $H\subset\R$, the point functor on an interval $U$ is $U\cap H\cap(0,\infty)$. Naturality on all smaller intervals forces an automorphism to fix every element. For points supported at zero the functor on intervals containing zero is the positive cone $H_{>0}$ with its multiplication maps, and is empty elsewhere [2, §3]. Its automorphisms are the order automorphisms of $H$, which preserve the scalar projection to $\T$.
+
+\startpage{Finite free representations}
+\lead{A smaller rigid category admits an explicit calculation. This section fixes the underlying bundles to be free of finite rank and requires the linearized maps to be isomorphisms.}
+Write $D=\Q_{>0}^{\times}$ as a discrete group. Let $\V_{\ar}^{\flt}$ consist of finite free $\Z_{\max}$-semimodules with isomorphisms
+$\Z_{\max}\otimes_{\mathrm{Fr}_n,\Z_{\max}} E\to E$ induced by $F_n$. Let $\V_{\scal}^{\flt}$ consist of sheaves free of finite rank on the entire half-line, with every $\theta_n$ invertible. Use all intertwining linear morphisms in both cases.
+
+\eqfocus{\V_{\ar}^{\flt}\simeq\Rep^{\flt}_{\B}(D),\qquad
+ \V_{\scal}^{\flt}\simeq\Rep^{\flt}_{\T}(D).}
+Here $\Rep^\flt$ means representations by invertible matrices on finite free semimodules. These are symmetric monoidal equivalences. The following calculation proves them for the two specified categories.
+
+\sline{Removing the integral weights}
+In a basis, the arithmetic structure is $F_n(v)=A_n\mathrm{Fr}_n(v)$. In the scaling case the linearized map has a matrix $A_n(t)$ with
+\[
+ A_{mn}(t)=A_m(t)A_n(mt).
+\]
+Every invertible matrix over a tropical semifield is monomial. Indeed an isomorphism permutes the extremal coordinate rays, and each ray generator can be rescaled by a unit. On the half-line, evaluation gives the same statement pointwise. The permutation $P_n$ is locally constant by continuity, hence constant. Every active entry is affine $a+bt$, since both it and its negative are convex, with $b\in\Z$.
+
+Write a monomial matrix acting on tropical coordinates as a permutation $P_n$ followed by translation by a weight vector. Let $b_n\in\Z^r$ be the weight vector in the arithmetic case and the slope vector in the scaling case. Both cocycles give the ordinary vector identities
+\[
+ b_{mn}=b_m+mP_m b_n,\qquad (I-2P_2)b_n=(I-nP_n)b_2 .
+\]
+The permutations commute, so $b_n=(I-nP_n)b$ for $b=(I-2P_2)^{-1}b_2\in\Q^r$. The inverse exists because $P_2$ has finite order. Take $n$ clearing the denominators of $b$. Then $b=b_n+nP_nb$ is integral. A change of basis by diagonal weights $b$ or $bt$ removes all these terms at once.
+
+\sline{What remains}
+The arithmetic matrices are permutations. The scaling matrices are constant invertible tropical matrices. Both actions extend uniquely from $\M$ to its group completion $D$. The corresponding functors are reduction $\Z_{\max}\to\B$ sending finite scalars to $0$, and evaluation at $t=0$, respectively. Both respect tensor products, and constant actions give all objects on the right.
+
+\sline{Intertwiners}
+For an arithmetic intertwiner $B$ between normalized objects, choose $N=2^k>1$ killing both permutations of $2$. Then $B=\mathrm{Fr}_N(B)$, so all finite entries are $0$. This gives exactly the Boolean intertwiners.
+
+In the scaling case choose the same sort of $N$ so both matrices for $N$ are diagonal. The intertwiner equation $B(t)A_N=A'_N B(Nt)$ gives $f(Nt)=f(t)+c$ for each entry. If $f(0)$ is finite, then $c=0$ and iteration toward $0$ gives $f(t)=f(0)$. A tropical zero germ at $0$ stays zero by the same equation. These are exactly the constant tropical intertwiners.
+
+\startpage{The finite free tensor duals}
+\lead{A small representation category can have more tensor symmetries than the full sheaf category. Here both groups can be calculated at fixed tropical scalars.}
+Use Boolean reduction followed by $\B\to\T$ for $\omega_{\ar}^0$, and evaluation at zero for $\omega_{\scal}^0$. These correspond to $H=\Z$ with the Boolean scalar map and to $H=\Z$ supported at zero. On all sheaves, both have trivial isotropy by page 5. Let $\widehat D$ be the profinite completion of the discrete group $D=\Q_{>0}^{\times}$ and put $W=\Hom_{\mathrm{Ab}}(D,\R)$, with $\R$ additive. Then
+\eqfocus{\autt(\omega_{\ar}^0)\ \simeq\ \widehat D,\qquad
+ \autt(\omega_{\scal}^0)\ \simeq\ \widehat D\times\Hom_{\mathrm{Ab}}(W,\R).}
+These are abstract automorphism groups. We impose no regularity on maps $W\to\R$ and make no claim of representability by a group scheme.
+
+\sline{The permutation factor}
+Every finite $D$-set $S$ gives a permutation representation on the free semimodule with basis $S$. A tensor automorphism preserves the diagonal and counit, so its action on every such basis is a permutation. Naturality includes all maps of finite $D$-sets.
+
+On a finite regular quotient $D/N$ the permutation commutes with right translations, hence is left multiplication by some $d_N\in D/N$. Quotient maps force compatibility in $N$. Conversely, a compatible family determines an action on every finite $D$-set via a finite quotient. To see uniqueness, map the regular quotient to each orbit by sending the identity to a prescribed basis element. These actions commute with every intertwining matrix and are compatible with Cartesian products of bases. This proves the first formula.
+
+\sline{The character factor}
+A tropical representation has permutation part $P\colon D\to F$ with finite image $F$, and translations $a_g$ satisfying $a_{gh}=a_g+P_ga_h$. Average the coordinates over this finite action in the ordinary real vector space,
+\[
+       \bar a_g=|F|^{-1}\sum_{P\in F}P a_g .
+\]
+This is an additive character with values in the invariant subspace. For $g\in\ker P$, commutativity of $D$ shows that $a_g$ is already invariant. Thus $c_g=a_g-\bar a_g$ factors through a cocycle on $F$. Averaging that cocycle gives $b=|F|^{-1}\sum_{f\in F}c_f$ and $c_g=b-P_gb$. A diagonal basis change removes it.
+
+Consequently every object is a finite direct sum of permutation objects tensored with character lines $L_\lambda$ for $\lambda\in W$. For distinct weights, choose $g$ separating them and a positive power killing the two permutations. Intertwining the unequal scalar translations forces every entry of the map to be $-\infty$. A tensor automorphism acts on $L_\lambda$ by a scalar $s(\lambda)\in\R$, and tensor compatibility says $s(\lambda+\mu)=s(\lambda)+s(\mu)$. Conversely any such $s$ and any element of $\widehat D$ act naturally on the decomposition. This proves the second formula.
+
+\focus{\lab{Rank one.} On the Arithmetic Site $b_n=(1-n)b$ disappears by a basis change. On the Scaling Site the translations $a_n=\beta\log n$ give distinct lines as $\beta$ varies in $\R$. Each $d\in D$ acts on character lines by $\lambda\mapsto\lambda(d)$ and on finite sets through $\widehat D$.}
+
+\startpage{A tensor at a single place}
+\lead{The local absolute value gives an example over the full adèle space in which the stabilizer of a tensor differs from the symmetry group of the base point.}
+\sline{A tropical line with an equivariant section}
+Choose a place $v$ of $K$ with absolute value $|\cdot|_v$. On $X=\A_K$ take the trivial line $L_v$ with the action
+\[
+    \rho_k(a)z=z+\log|k|_v,\qquad
+    s_v(a)=\log|a_v|_v,\qquad \log 0=-\infty.
+\]
+The logarithmic absolute value is continuous as a map into $\T$. Multiplicativity gives $s_v(ka)=\rho_k(a)s_v(a)$. Thus $s_v$ defines a tensor $\one\to L_v$ on the quotient. The scalar automorphism $z\mapsto z+c$ fixes the section at $a$ exactly when $c+s_v(a)=s_v(a)$.
+\eqfocus{\operatorname{Stab}_{\GL_1(\T)}(s_v(a))=
+  \begin{cases}
+  \{0\},& a_v\ne 0,\\
+  (\R,+),& a_v=0 .
+  \end{cases}}
+For $a\ne 0$ with $a_v=0$, every tropical rescaling fixes this value, even though the isotropy of the adèle under $K^\times$ is trivial. A tensor at a point can have more symmetries than the point itself.
+
+\sline{Three questions about symmetry}
+\pp{Which arrows identify two representatives?} Use the dual of the full sheaf category on page 3, or the compatible isomorphisms of tropical points on page 5.
+\pp{Which basis changes preserve one tensor?} Given $t\colon\one\to\bigotimes_i E_i$, the local stabilizer over a commutative $\T$-algebra $R$ is the group
+\[
+ G_{t,x}(R)=
+ \left\{(g_i)\in\prod_i\GL\bigl(R\otimes_{\T}\omega_x(E_i)\bigr)
+          \ \middle|\ (\otimes_i g_i)t_x=t_x\right\},
+\]
+where $t_x$ is extended to $R$. This construction also applies to several marked tensors.
+\pp{How does the category affect the answer?} Specify both the category and the fiber functor. Pages 6 and 7 show explicitly how restricting to finite free objects changes the resulting automorphism groups.
+\focus{\lab{The comparison map.} Naturality at $t$ sends a tensor automorphism of $\omega_x$ to an element of $G_{t,x}(\T)$ by evaluation on the $E_i$. In the example with $a\ne0$ and $a_v=0$, the image is the identity in $(\R,+)$. The remaining rescalings preserve the single tensor but do not extend to compatible automorphisms on all sheaves.}
+\vfill
+\sline{Primary sources}
+{\small
+\lab{[1]} A. Connes and C. Consani, \href{https://arxiv.org/abs/1502.05580}{\emph{Geometry of the Arithmetic Site}}, §§2--3, especially Theorem 3.8. Ordered groups, scalar stalks and adèle classes.
+
+\lab{[2]} A. Connes and C. Consani, \href{https://arxiv.org/abs/1603.03191}{\emph{Geometry of the Scaling Site}}, §§2--5. Dilation site, point classification, tropical stalks and periodic orbits.
+
+\lab{[3]} A. Connes, C. Consani and M. Marcolli, \href{https://arxiv.org/abs/math/0703392}{\emph{The Weil Proof and the Geometry of the Adèles Class Space}}, §4. Transformation groupoid and crossed product.\par}
+
+\end{document}
