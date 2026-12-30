@@ -345,6 +345,71 @@ example (H K : OrderedRankOne) (f : H ⟶ K) (x : (Zero.model H).H.Positive) (a 
 
 end ScalingSiteTests
 
+noncomputable section FiniteFreeTests
+
+open CategoryTheory FiniteFree
+
+-- Empty bases are allowed, and a row cannot have two active entries.
+example (A : Matrix Empty Empty TropicalReal) : IsUnit A := by
+  rw [show A = 1 from Matrix.ext fun i => nomatch i]
+  exact isUnit_one
+
+example : ¬ IsUnit (Matrix.of fun _ _ : Bool => (1 : TropicalReal)) := by
+  intro h
+  obtain ⟨⟨p,w⟩,e⟩ := ((isUnit_iff_monomial _).mp h).exists
+  have a := congrFun₂ e (p true) false
+  simp [mono_apply] at a
+
+example (p : Equiv.Perm (Fin 3)) (w : Fin 3 → ℝ) :
+    IsUnit (mono p (fun i => valT (w i))) :=
+  mono_isUnit p (fun i => unitT (w i))
+
+-- The gauge specializes to the identity. The tensor formulas also
+-- have Mathlib symmetric monoidal instances.
+example (X : ScalingFree) : (scaling.diag X (scaling.basis X)).map scaling.red = 1 :=
+  scaling.gauge_red X
+
+example (X : ScalingFree) : Presheaf.IsSheaf ScalingSite.topology (FiniteFree.Scaling.sections X) :=
+  FiniteFree.Scaling.isSheaf X
+
+example (X Y : ScalingFree) : Nonempty ((X ⟶ Y) ≃ FiniteFree.Scaling.LinearMaps X Y) :=
+  ⟨FiniteFree.Scaling.linearMaps X Y⟩
+
+example : SymmetricCategory ArithmeticFree := inferInstance
+example : SymmetricCategory ScalingFree := inferInstance
+example : arithmeticEquivalence.functor.Braided := inferInstance
+example : scalingEquivalence.functor.Braided := inferInstance
+example : arithmeticFiber.Braided := inferInstance
+example : scalingFiber.Braided := inferInstance
+
+example (X : ArithmeticFree) [Unique X.I] :
+    Nonempty (X ≅ System.trivial ArithmeticSite.frobenius) := ⟨arithmeticLineIso X⟩
+
+example (X : Rep ℕ+ TropicalReal) (m n : ℕ+) :
+    X.rational (incl m * (incl n)⁻¹) * X.A n = X.A m :=
+  X.clear_den (by simp)
+
+example (a b : ℝ) (h : a ≠ b) :
+    IsEmpty (characterLine (logWeight a) ≅ characterLine (logWeight b)) :=
+  ⟨fun e => h ((logLine_iso_iff _ _).mp ⟨e⟩)⟩
+
+example (β : ℝ) (t : ScalingSite.Ray) :
+    Global.ev t ((characterLine (logWeight β)).A 1 () ()) = 1 := by
+  rw [logLine_matrix]
+  simp
+
+-- The product is an abstract group. No regularity condition is imposed
+-- on the additive map from the character group to the reals.
+example : Nonempty (↥(monoidalAut arithmeticFiber) ≃* Hat) := ⟨arithmeticDual⟩
+example : Nonempty (↥(monoidalAut scalingFiber) ≃* Hat × Multiplicative (W ℝ →+ ℝ)) :=
+  ⟨scalingDual⟩
+
+example (C : Weighted ℝ) (d : D) :
+    (scaling.component (RingHom.id TropicalReal) (scalingDual.symm (rationalPoint d))
+      (scaling.model C)).val = C.matrix d := rationalPoint_action d C
+
+end FiniteFreeTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -425,7 +490,24 @@ run_cmd do
       ``ScalingSite.Zero.stalkEquiv, ``ScalingSite.Zero.stalkEquiv_line,
       ``ScalingSite.Zero.stalkEquiv_germ, ``ScalingSite.Zero.project_stalkEquiv,
       ``ScalingSite.Zero.stalkEquiv_natural, ``ScalingSite.Geometric.stalk_cases,
-      ``ScalingSite.Valued.stalk_cases] do
+      ``ScalingSite.Valued.stalk_cases,
+      ``FiniteFree.inverse_shape, ``FiniteFree.isUnit_iff_monomial,
+      ``FiniteFree.System.base_change, ``FiniteFree.System.linearization,
+      ``FiniteFree.System.linearIntertwiners, ``FiniteFree.arithmetic_action,
+      ``FiniteFree.scaling_action, ``FiniteFree.scaling_cocycle,
+      ``FiniteFree.Scaling.frames, ``FiniteFree.Scaling.Frame.recover,
+      ``FiniteFree.Scaling.isSheaf, ``FiniteFree.Scaling.underlying, ``FiniteFree.Scaling.restrictLinear,
+      ``FiniteFree.Scaling.linearMaps,
+      ``FiniteFree.integral_primitive, ``FiniteFree.Split.gauge, ``FiniteFree.Split.gauge_red,
+      ``FiniteFree.Split.constant_entries, ``FiniteFree.System.rational_unique,
+      ``FiniteFree.Global.zero_of_eval, ``FiniteFree.Global.unit_affine, ``FiniteFree.Global.rigid,
+      ``FiniteFree.arithmeticEquivalence, ``FiniteFree.arithmeticBraided,
+      ``FiniteFree.scalingEquivalence, ``FiniteFree.scalingBraided, ``FiniteFree.permutation_action,
+      ``FiniteFree.System.normalIso, ``FiniteFree.Weighted.same_weight, ``FiniteFree.Weighted.equivariant,
+      ``FiniteFree.Weighted.Family.reconstruct, ``FiniteFree.Split.dual,
+      ``FiniteFree.arithmeticDual, ``FiniteFree.scalingDual, ``FiniteFree.rank_one_exponent,
+      ``FiniteFree.arithmeticLineIso, ``FiniteFree.characterLine_iso_iff, ``FiniteFree.logLine_iso_iff,
+      ``FiniteFree.logLine_matrix, ``FiniteFree.rationalPoint_action] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -463,3 +545,8 @@ run_cmd do
 #print axioms ArithmeticTensor.ScalingSite.Zero.stalkEquiv
 #print axioms ArithmeticTensor.ScalingSite.Geometric.stalk_cases
 #print axioms ArithmeticTensor.ScalingSite.Valued.stalk_cases
+#print axioms ArithmeticTensor.FiniteFree.isUnit_iff_monomial
+#print axioms ArithmeticTensor.FiniteFree.arithmeticEquivalence
+#print axioms ArithmeticTensor.FiniteFree.scalingEquivalence
+#print axioms ArithmeticTensor.FiniteFree.arithmeticDual
+#print axioms ArithmeticTensor.FiniteFree.scalingDual

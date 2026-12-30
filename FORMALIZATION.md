@@ -403,6 +403,122 @@ proves that changing $h$ to $nh$ has the same effect as pulling back the
 chart by $t\mapsto nt$. An ordered embedding $f$ acts by
 $(a,b)\mapsto(a,f(b))$.
 
+### Finite free representations on pages 6–7
+
+All declarations here are in `ArithmeticTensor.FiniteFree`.
+[FiniteSystems.lean](ArithmeticTensor/FiniteSystems.lean) uses the chosen
+bases of page 6. An object `System M R σ` has a finite index type and
+invertible matrices satisfying
+
+$$
+ A_1=1,\qquad A_{mn}=A_m\,\sigma_m(A_n).
+$$
+
+A morphism from $X$ to $Y$ is any rectangular matrix $B$ with
+$B A^X_n=A^Y_n\sigma_n(B)$. The index type may be empty.
+[FiniteLinearization.lean](ArithmeticTensor/FiniteLinearization.lean)
+proves the universal property of scalar extension in these coordinates.
+The linearization is an isomorphism, and `System.linearIntertwiners`
+identifies morphisms with all linear maps commuting with the semilinear
+operators. For a trivial scalar action the category is called `Rep M R`.
+
+#### Matrices and removal of integral weights
+
+[MonomialMatrix.lean](ArithmeticTensor/MonomialMatrix.lean) proves
+`inverse_shape` for rectangular mutual inverses and
+`isUnit_iff_monomial` for square matrices over any nontrivial idempotent
+commutative semiring without zero divisors. Each diagonal entry of $AB=1$
+provides a nonzero product. The off-diagonal entries of $BA=1$ then
+force all other entries of that row of $A$ to vanish. The resulting
+permutation takes columns to rows, with the unit weights indexed by rows.
+
+[IntegralWeights.lean](ArithmeticTensor/IntegralWeights.lean) proves
+`integral_primitive` for permutation cocycles $a_{mn}=a_m+mP_ma_n$.
+Choose $N>1$ a power of two with $P_N=1$. Comparing $Nn$ with $nN$
+and specializing at $n=N-1$ gives the integral vector
+
+$$
+ b=a_{N-1}-P_{N-1}a_N,\qquad a_N=(1-N)b,\qquad a_n=b-nP_nb .
+$$
+
+The diagonal isomorphism `Split.gauge` reduces to the identity.
+`Split.constant_entries` uses a common power of two for both permutation
+actions to recover all intertwiners. The two coefficient calculations are
+
+* [ArithmeticFree.lean](ArithmeticTensor/ArithmeticFree.lean) uses
+  Frobenius on $\mathbb Z_{\max}$ and sends every finite scalar to
+  $1_{\mathbb B}$. The Boolean semifield is the max-plus extension of
+  the trivial ordered group. Its invertible matrices are permutations.
+* [ScalingGlobal.lean](ArithmeticTensor/ScalingGlobal.lean) uses
+  `ScalingSite.functions whole`, with pullback along dilations and
+  evaluation at zero. A chart realizing an affine germ dominates that
+  affine function. Applying this to a unit and its inverse proves that
+  the locus of agreement with its initial affine germ is both open and
+  closed. Thus every global unit has one integral slope on the entire
+  ray. Invariance under any dilation greater than one forces a section
+  to be constant by iteration toward zero.
+
+[RationalActions.lean](ArithmeticTensor/RationalActions.lean) proves
+unique extension from positive integers to $D=\mathbb Q_{>0}^{\times}$
+by clearing denominators. [FiniteTensor.lean](ArithmeticTensor/FiniteTensor.lean)
+and [FiniteMonoidal.lean](ArithmeticTensor/FiniteMonoidal.lean) give
+Mathlib symmetric monoidal structures with Kronecker products, and
+braided strong monoidal forward functors for the equivalences
+
+| Lean declaration | Source | Target |
+| --- | --- | --- |
+| `arithmeticEquivalence` | `ArithmeticFree` | `Rep D Boolean` |
+| `scalingEquivalence` | `ScalingFree` | `Rep D TropicalReal` |
+
+[ScalingFrames.lean](ArithmeticTensor/ScalingFrames.lean) proves that
+the global matrices are equivalent to transition data over every site
+arrow in a chosen global frame. Ordinary inclusions act by restriction.
+[ScalingFreeSheaf.lean](ArithmeticTensor/ScalingFreeSheaf.lean) constructs
+the sheaf of sections and proves descent by first undoing the transition
+matrices. The resulting coordinates glue by scalar sheaf descent.
+`Scaling.linearMaps` identifies the global intertwiners with all
+sectionwise linear natural maps. Global freeness on the whole half-line
+is a hypothesis throughout.
+
+#### Tensor automorphisms at fixed tropical scalars
+
+[FiniteFiber.lean](ArithmeticTensor/FiniteFiber.lean) takes values in
+based finite free tropical semimodules, presented as representations of
+the trivial group. `monoidalAut` is the subgroup of natural automorphisms
+whose forward map satisfies Mathlib's `NatTrans.IsMonoidal`.
+[FiniteDuality.lean](ArithmeticTensor/FiniteDuality.lean) proves the
+following isomorphisms of abstract groups, with $W=\operatorname{Hom}_{\rm Ab}(D,\mathbb R)$.
+
+| Lean declaration | Scalar map | Tensor automorphism group |
+| --- | --- | --- |
+| `arithmeticDual` | $\mathbb Z_{\max}\to\mathbb B\to\mathbb T$ | $\widehat D$ |
+| `scalingDual` | evaluation at $0$ | $\widehat D\times\operatorname{Hom}_{\rm Ab}(W,\mathbb R)$ |
+
+1. [CharacterWeights.lean](ArithmeticTensor/CharacterWeights.lean) obtains
+   the character at each coordinate from $a_{g^k}/k$ for a common exponent
+   $k$ of the finite permutation group. The residual cocycle vanishes on
+   stabilizers and is a coboundary by a choice of orbit representatives.
+   [WeightedMaps.lean](ArithmeticTensor/WeightedMaps.lean) proves that
+   intertwiners vanish between distinct weights and are invariant under
+   the simultaneous permutation action.
+2. [FiniteQuotients.lean](ArithmeticTensor/FiniteQuotients.lean) uses
+   Mathlib's `ProfiniteGrp.ProfiniteCompletion.completion` for `Hat`.
+   A common finite quotient lets one representative act on several
+   finite sets at once. [WeightedSymmetry.lean](ArithmeticTensor/WeightedSymmetry.lean)
+   recovers the compatible family from regular quotients and the additive
+   functional from character lines. The orbit map from a regular quotient
+   tensored with a line determines the action on each basis vector.
+3. [FiniteModels.lean](ArithmeticTensor/FiniteModels.lean) presents
+   every original system by such a weighted finite set. The formula
+   commutes with every intertwiner, so transport through the presentations
+   gives a well-defined monoidal natural isomorphism. No continuity or
+   real linearity is required of the additive functional.
+4. [FiniteLines.lean](ArithmeticTensor/FiniteLines.lean) proves that every
+   arithmetic line is trivial and classifies the scaling character lines.
+   The characters $\beta\log n$ give pairwise nonisomorphic lines as
+   $\beta$ varies. `rationalPoint_action` identifies the action of $d\in D$
+   with its profinite image and evaluation of characters at $d$.
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -560,6 +676,8 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Rational coordinates and prime example | `RingTheory.Coprime.Lemmas`, `Data.Nat.Prime.Basic`, `Tactic.Ring` | Reduced fractions, Bézout coefficients and divisors of prime powers |
 | Rank-one subgroups | `Algebra.Order.Field.Rat`, `Algebra.Order.Monoid.Submonoid`, `Algebra.Group.End` | Rational denominators, subgroup orders and additive automorphisms |
 | Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
+| Finite free systems | `LinearAlgebra.Matrix.Kronecker`, `LinearAlgebra.Matrix.ToLin`, `CategoryTheory.Equivalence`, `CategoryTheory.Monoidal.Braided.Basic` | Matrix base change, semilinear operators, tensor products and functor coherence |
+| Character decomposition and duals | `GroupTheory.OrderOfElement`, `Topology.Algebra.Category.ProfiniteGrp.Completion`, `Tactic.LinearCombination` | Finite exponents, compatible regular quotients and cocycle identities |
 
 ### Relationship to constantterm/gln
 
@@ -596,13 +714,11 @@ quotient by the finite idèlic units $\widehat{\mathbb Z}^{\times}$.
 A specialization to global function fields would need a model of their
 full adèle rings.
 
-| Step | Depends on | Mathlib entry points | Result to check |
-| --- | --- | --- | --- |
-| 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
-
-The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
-integral domain. Treat it as a comparison result. The tropical argument must
-work with idempotent addition.
+Milestone 6 proves the chosen-basis equivalences and the two abstract
+tensor duals on pages 6–7. The proof uses idempotent addition directly.
+Mathlib's finite-group theorem in `RepresentationTheory.Tannaka` assumes
+an integral domain. The implementation keeps the chosen global frames
+explicit and allows arbitrary changes of frame as isomorphisms.
 
 ## Verification
 
@@ -632,7 +748,10 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Topology.Algebra.ConstMulAction \
     Mathlib.Topology.Algebra.Ring.Basic Mathlib.Topology.Germ \
     Mathlib.Topology.Order.Lattice Mathlib.Topology.Separation.Basic \
-    Mathlib.Topology.Sets.Opens
+    Mathlib.Topology.Sets.Opens Mathlib.LinearAlgebra.Matrix.Kronecker \
+    Mathlib.LinearAlgebra.Matrix.ToLin Mathlib.CategoryTheory.Equivalence \
+    Mathlib.CategoryTheory.Monoidal.Braided.Basic Mathlib.GroupTheory.OrderOfElement \
+    Mathlib.Tactic.LinearCombination Mathlib.Topology.Algebra.Category.ProfiniteGrp.Completion
 lake build
 lake test
 ```
@@ -652,5 +771,9 @@ all three classifications, morphisms between points, uniqueness and
 noninjectivity of evaluation, and the tensor automorphism groups.
 The stalk tests also cover signed slopes, equal-value maxima at both
 kinds of point, maps of ordered groups, projection and tropical zero.
-It prints the axioms of the central results and rejects any axiom outside `propext`,
+Finite free tests include the empty basis, singular and invertible matrices,
+the reduction of the diagonal gauge, sheaf descent in a global frame,
+both symmetric monoidal functors, the
+rank-one examples, both dual groups and the ordinary rational action.
+The suite prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
