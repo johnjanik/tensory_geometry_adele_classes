@@ -27,7 +27,7 @@ variable {x y z : X}
 
 /-- A coordinate of the image suffices to identify a basis vector.
 Only the augmentation of the inverse images is needed. -/
-theorem basis_of_aug [Nontrivial R] [NoZeroDivisors R] {I J : Type*}
+theorem basis_of_aug {R : Type*} [CommSemiring R] [Nontrivial R] [NoZeroDivisors R] {I J : Type*}
     (idem : ∀ a : R, a + a = a) (e : (I →₀ R) ≃ₗ[R] (J →₀ R))
     (ε : (I →₀ R) →ₗ[R] R) (hε : ∀ i, ε (single i 1) = 1)
     (hμ : ∀ j, ε (e.symm (single j 1)) = 1) (i : I) :
