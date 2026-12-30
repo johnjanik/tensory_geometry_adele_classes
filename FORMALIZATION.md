@@ -94,7 +94,90 @@ preservation of a compatible braiding, and gives `Point.monoidalReconstruction`
 with `NatTrans.IsMonoidal`. Constructing a global internal tensor product
 by sheafification on an arbitrary site is separate from the intrinsic theorem.
 
-### Arithmetic Site stabilizers on page 5
+### Geometric points of the Arithmetic Site on pages 4–5
+
+[ArithmeticRankOne](ArithmeticTensor/ArithmeticRankOne.lean) proves the
+classification as an equivalence of categories. An `OrderedRankOne` is a
+nonzero linearly ordered abelian group in which, for any $x$ and nonzero
+$u$, there are integers $n\ne0$ and $m$ with $nx=mu$. Its morphisms are
+strictly increasing additive homomorphisms. Lean constructs the rational
+embedding $x\mapsto m/n$ after choosing $u>0$.
+
+The site is `SingleObj ℕ+` with the bottom Grothendieck topology. Its
+sheaves of sets are presheaves. The two statements below keep track of
+the variance. Natural transformations of inverse images go in the same
+direction as ordered embeddings. Mathlib's site point arrows follow
+SGA and go in the opposite direction.
+
+```lean
+import ArithmeticTensor
+
+open CategoryTheory ArithmeticTensor ArithmeticTensor.ArithmeticSite
+open scoped ArithmeticTensor
+
+noncomputable example : Geometric.InverseImage ≌ OrderedRankOne :=
+  OrderedRankOne.classification
+
+noncomputable example : SitePointᵒᵖ ≌ OrderedRankOne :=
+  OrderedRankOne.siteClassification
+
+noncomputable example (H K : RankGroup) :
+    (H.carrier ≃+o K.carrier) ≃
+      (H.point.sheafFiber (A := Type) ≅ K.point.sheafFiber) :=
+  inverseImageIso H K
+```
+
+The rational model `RankGroup` remembers a nonzero subgroup of
+$\mathbb Q$. The choice of embedding is forgotten by an equivalence.
+
+1. [ArithmeticFlat](ArithmeticTensor/ArithmeticFlat.lean) characterizes
+   cofilteredness of the category of elements. The set is inhabited,
+   every pair has a common predecessor, and $mx=nx$ implies $m=n$.
+2. [ArithmeticCone](ArithmeticTensor/ArithmeticCone.lean) constructs the
+   flat action on $H_{>0}$. For $x/y=m/n$ in lowest terms, Bézout gives
+   $x/m=y/n\in H$. Conversely, [ArithmeticCoordinates](ArithmeticTensor/ArithmeticCoordinates.lean)
+   chooses one element $u$ of a flat action and gives $x$ coordinate $m/n$
+   when $nx=mu$. Integer multiples of these coordinates form a subgroup
+   with exactly the prescribed positive cone.
+3. [ArithmeticMorphisms](ArithmeticTensor/ArithmeticMorphisms.lean) shows
+   that every equivariant map has a single positive rational ratio and
+   extends uniquely to an ordered embedding. [ArithmeticPoints](ArithmeticTensor/ArithmeticPoints.lean)
+   proves the site equivalence, including noninvertible morphisms.
+4. [ArithmeticInverseImage](ArithmeticTensor/ArithmeticInverseImage.lean)
+   proves full faithfulness on all sheaves using the representable.
+   [ArithmeticGeometric](ArithmeticTensor/ArithmeticGeometric.lean) starts
+   from an arbitrary left exact left adjoint to sets. The right adjoint
+   shows that sections represent every element. Preserved products
+   give common predecessors, and preserved equalizers give refinements
+   of equal images. The comparison with the resulting site fiber is a
+   natural isomorphism.
+
+#### The scalar stalk and valued points
+
+[ArithmeticScalars](ArithmeticTensor/ArithmeticScalars.lean) constructs
+$\mathbb Z_{\max}$ with the Frobenius action as an internal commutative
+semiring. [ArithmeticStalk](ArithmeticTensor/ArithmeticStalk.lean) proves
+`RankGroup.stalkEquiv`. A finite integer $a$ at $x\in H_{>0}$ gives
+$ax$ in $H_{\max}$, and minus infinity maps to minus infinity. The map
+respects restrictions and is natural for every ordered embedding.
+
+[ArithmeticValued](ArithmeticTensor/ArithmeticValued.lean) proves that
+every tropical-valued point is represented by a pair $(H,\chi)$ with
+$\chi:H_{\max}\to\mathbb T$. For such pairs `Valued.reconstruction` gives
+
+```lean
+noncomputable example (x y : Valued) :
+    x.point.TensorIso y.point ≃
+      {u : x.H.carrier ≃+o y.H.carrier //
+        ∀ a, y.χ ((RankGroup.ofOrderIso u).hom.onMax a) = x.χ a} :=
+  x.reconstruction y
+```
+
+`Valued.fiberEquivalence` upgrades the result to a groupoid equivalence.
+It uses the intrinsic definition of tensor arrows from the general
+reconstruction above.
+
+#### Arithmetic Site stabilizers on page 5
 
 [RationalStabilizer](ArithmeticTensor/RationalStabilizer.lean) starts with a
 nonzero additive subgroup $H\subseteq\mathbb Q$ and a semiring character
@@ -110,8 +193,16 @@ the group of order-preserving additive automorphisms of $H$ that fix $\chi$.
 The proof clears the denominator of $x/u$ for any nonzero $u\in H$.
 Thus an additive map to a torsion-free abelian group is determined by its
 value at $u$. The file also constructs the Boolean and inclusion characters.
-Identifying the ordered-group model with Mathlib's geometric points of the
-Arithmetic Site remains part of milestone 5.
+[ArithmeticReconstruction](ArithmeticTensor/ArithmeticReconstruction.lean)
+transports this calculation to the automorphism group of the evaluated
+fiber functor. `Valued.tensorAut_cases` gives the two alternatives.
+[ArithmeticPrime](ArithmeticTensor/ArithmeticPrime.lean) treats
+$H=\mathbb Z[1/p]$ for a prime $p$. It shows that the multiplier and its
+reciprocal have numerators whose product is a power of $p$. Thus the
+positive scales are precisely $p^k$ for a unique $k\in\mathbb Z$.
+`Prime.booleanAut` gives the group isomorphism from the exponents,
+`Prime.booleanAut_scale` checks the multiplier, and `Prime.inclusionAut`
+proves triviality for the inclusion character.
 
 ### Reconstruction for adèles on page 3
 
@@ -263,6 +354,9 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Symmetric tensor structure | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Monoidal.NaturalTransformation` | Stalkwise coherence and monoidal naturality |
 | General points | `CategoryTheory.Sites.Point.Skyscraper`, `CategoryTheory.Sites.Limits`, `CategoryTheory.Limits.Preserves.Finite`, `CategoryTheory.Limits.Types.Products` | The geometric adjunction, finite limits and product comparison |
 | Direct images | `Algebra.Module.TransferInstance`, `Algebra.Ring.TransferInstance` | Transport algebra along the adjunction on sections and along the equivalence with functions |
+| Arithmetic Site | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Category`, `Data.PNat.Basic` | Positive integer action, category of elements and site point morphisms |
+| Geometric inverse images | `CategoryTheory.Limits.Preserves.Shapes.Equalizers`, `CategoryTheory.Limits.Types.Equalizers` | Lifting equalities to a common refinement |
+| Rational coordinates and prime example | `RingTheory.Coprime.Lemmas`, `Data.Nat.Prime.Basic`, `Tactic.Ring` | Reduced fractions, Bézout coefficients and divisors of prime powers |
 | Rank-one subgroups | `Algebra.Order.Field.Rat`, `Algebra.Order.Monoid.Submonoid`, `Algebra.Group.End` | Rational denominators, subgroup orders and additive automorphisms |
 | Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
 
@@ -289,13 +383,15 @@ toolchain.
 The action, semimodule sheaf and reconstruction milestones 2–4 are complete
 for number fields on the full quotient. The proof uses an étale model for
 topological group actions. Milestone 4b proves the comparison for
-arbitrary semiringed topoi on page 5. A specialization of the adèle
+arbitrary semiringed topoi on page 5. Milestone 5a covers the Arithmetic
+Site point classification, Frobenius action, scalar stalk and tensor
+stabilizers, including the prime example. A specialization of the adèle
 calculation to global function fields would need a model of their full
 adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 5. Rational sites (pp. 4–5) | 3–4b | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Relate geometric points to the ordered-group model, apply the rank-one calculation and prove the Scaling Site stabilizer descriptions. Keep the finite idèlic unit quotient explicit. |
+| 5b. Scaling Site (pp. 4–5) | 3–5a | `CategoryTheory.Sites.Point.Basic`, `Topology.Sets.Opens`, `Analysis.Convex.Function` | Define the dilation site and its sheaf of integral-slope convex functions. Identify the embedded and zero-supported points, calculate their scalar stalks and prove the stabilizer descriptions. Keep the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
 The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
@@ -312,6 +408,10 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.Algebra.Tropical.Basic Mathlib.Analysis.SpecialFunctions.Log.Basic \
     Mathlib.Basic.Real.Basic Mathlib.CategoryTheory.Action \
     Mathlib.CategoryTheory.Monoidal.End Mathlib.CategoryTheory.Monoidal.NaturalTransformation \
+    Mathlib.CategoryTheory.SingleObj Mathlib.CategoryTheory.Sites.Point.Category Mathlib.Data.PNat.Basic \
+    Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers Mathlib.CategoryTheory.Limits.Types.Equalizers \
+    Mathlib.Algebra.Ring.Subsemiring.Basic Mathlib.RingTheory.Coprime.Lemmas Mathlib.Data.Nat.Prime.Basic \
+    Mathlib.Tactic.Ring \
     Mathlib.CategoryTheory.Sites.Point.Skyscraper Mathlib.CategoryTheory.Sites.Limits \
     Mathlib.CategoryTheory.Limits.Preserves.Finite Mathlib.CategoryTheory.Limits.Types.Products \
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal \
@@ -336,7 +436,8 @@ the symmetric monoidal instances, transport via Mathlib monoidal naturality,
 and the absence of an isomorphism from zero to a nonzero adèle. For page 5 it
 checks the small-site theorem, the action on germs, and the Mathlib monoidal
 interface. Over the topos of sets it proves that two evaluations are tensor
-isomorphic exactly when their characters agree. It checks the two stabilizer
-examples for the rank-one model. It prints the
+isomorphic exactly when their characters agree. For the Arithmetic Site
+it checks both point conventions, the negative integer germ, the character
+condition, and the reciprocal multiplier at exponent $-1$. It prints the
 axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.

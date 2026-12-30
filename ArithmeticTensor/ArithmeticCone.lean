@@ -3,7 +3,6 @@ module
 public import ArithmeticTensor.ArithmeticFlat
 public import ArithmeticTensor.RationalStabilizer
 public import Mathlib.RingTheory.Coprime.Lemmas
-public import Mathlib.Tactic.Ring
 
 /-! # The arithmetic point attached to a nonzero ordered subgroup of ℚ -/
 

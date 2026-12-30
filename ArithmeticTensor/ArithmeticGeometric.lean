@@ -99,7 +99,7 @@ theorem represented (s : P.obj S) :
 
 variable [PreservesFiniteLimits P]
 
-/-- Equal images of two arrows admit a common refinement on the site. -/
+/-- Equal images of two arrows have a common refinement on the site. -/
 theorem refine_equal (f g : represent base ⟶ S) (x : P.obj (represent base))
     (h : P.map f x = P.map g x) :
     ∃ (y : P.obj (represent base)) (k : base ⟶ base),

@@ -2,6 +2,7 @@ module
 
 public import ArithmeticTensor.ArithmeticReconstruction
 public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # The example ℤ[1/p] on page 5
