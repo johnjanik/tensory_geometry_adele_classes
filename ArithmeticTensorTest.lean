@@ -290,6 +290,59 @@ example (S T : Embedded) : Nonempty (S.model.valued.TensorIso T.model.valued) �
 example (H : OrderedRankOne) (S : Embedded) :
     IsEmpty ((Zero.model H).valued.TensorIso S.model.valued) := no_mixed_tensorIso H S
 
+-- The two semiring isomorphisms refer to the inverse image of the actual sheaf.
+example (S : Embedded) : S.inverseImage.obj scalars.obj ≃+* slopeGerms S.val :=
+  S.stalkEquiv
+
+example (H : OrderedRankOne) :
+    (Zero.inverseImage H).obj scalars.obj ≃+* MaxPlus (ℝ ×ₗ H.obj) :=
+  Zero.stalkEquiv H
+
+-- The label rescales the variable and hence every integral slope.
+example (S : Embedded) (x : S.model.H.Positive) (a : ℝ) (k : ℤ) :
+    (S.stalkEquiv (S.model.stage x (chartLine a k))).val =
+      (↑(line a (k * (S.model.place x : ℝ))) : AtOne) :=
+  S.stalkEquiv_affine x a k
+
+example (S : Embedded) (s : S.model.stalk scalars.obj) :
+    (S.stalkEquiv s).val.value = S.model.character s :=
+  S.atOne_stalkEquiv s
+
+example (H : OrderedRankOne) (s : (Zero.model H).stalk scalars.obj) :
+    LexScalar.project H.obj (Zero.stalkEquiv H s) = (Zero.model H).character s :=
+  Zero.project_stalkEquiv H s
+
+-- Tropical zero is the extra bottom element in both presentations.
+example (S : Embedded) : S.slopeEquiv 0 = ⊥ := by
+  apply (SlopeData.equiv S.val).injective
+  exact ((SlopeData.equiv S.val).apply_symm_apply (S.stalkEquiv 0)).trans (map_zero S.stalkEquiv)
+
+example (H : OrderedRankOne) : Zero.stalkEquiv H 0 = trop (⊥ : WithBot (ℝ ×ₗ H.obj)) :=
+  map_zero _
+
+-- A tie at 1 retains both outer slopes. At 0 only the larger slope survives.
+example (a l r : ℝ) (h : l ≤ r) :
+    AtOne.corner a l l + AtOne.corner a r r = AtOne.corner a l r := by
+  rw [AtOne.corner_add_same a le_rfl le_rfl, min_eq_left h, max_eq_right h]
+
+example (H : OrderedRankOne) (x : (Zero.model H).H.Positive) (a : ℝ) :
+    Zero.stalkEquiv H ((Zero.model H).stage x (chartLine a (-1))) =
+      LexScalar.finite a (-Zero.label H x) := by
+  rw [Zero.stalkEquiv_line, neg_one_smul]
+
+example (H : OrderedRankOne) (x : (Zero.model H).H.Positive) (a : ℝ) :
+    Zero.stalkEquiv H ((Zero.model H).stage x (chartLine a 0 + chartLine a 1)) =
+      LexScalar.finite a (Zero.label H x) := by
+  rw [map_add, map_add, Zero.stalkEquiv_line, Zero.stalkEquiv_line, zero_smul, one_smul,
+    LexScalar.add_same, max_eq_right (Zero.label_pos H x).le]
+
+-- A map of zero points changes the slope by the ordered group embedding.
+example (H K : OrderedRankOne) (f : H ⟶ K) (x : (Zero.model H).H.Positive) (a : ℝ) (k : ℤ) :
+    Zero.stalkEquiv K ((Zero.inverseImageHom H K f).app scalars.obj
+      ((Zero.model H).stage x (chartLine a k))) =
+      LexScalar.finite a (k • f.hom (Zero.label H x)) := by
+  rw [Zero.stalkEquiv_natural, Zero.stalkEquiv_line, LexScalar.mapSlope_finite, map_zsmul]
+
 end ScalingSiteTests
 
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
@@ -358,7 +411,21 @@ run_cmd do
       ``ScalingSite.Embedded.character_germ, ``ScalingSite.Zero.character_germ,
       ``ScalingSite.Model.reconstruction, ``ScalingSite.Embedded.tensorIso_iff,
       ``ScalingSite.Embedded.tensorAut, ``ScalingSite.Zero.tensorIso,
-      ``ScalingSite.Zero.tensorAut, ``ScalingSite.no_mixed_tensorIso] do
+      ``ScalingSite.Zero.tensorAut, ``ScalingSite.no_mixed_tensorIso,
+      ``ScalingSite.Model.germHom_apply, ``ScalingSite.Model.stage_cases₂,
+      ``ScalingSite.Model.stage_eq_iff, ``ScalingSite.Model.Presentation.equiv,
+      ``ScalingSite.Embedded.integral_chart, ``ScalingSite.Embedded.stalkEquiv,
+      ``ScalingSite.Embedded.stalkEquiv_germ, ``ScalingSite.Embedded.stalkEquiv_affine,
+      ``ScalingSite.Embedded.atOne_stalkEquiv, ``ScalingSite.Embedded.stalkEquiv_natural,
+      ``ScalingSite.AtOne.ext_sides, ``ScalingSite.AtOne.corner_unique,
+      ``ScalingSite.AtOne.corner_add_lt, ``ScalingSite.AtOne.corner_add_same,
+      ``ScalingSite.AtOne.corner_mul, ``ScalingSite.SlopeData.normal_form,
+      ``ScalingSite.Embedded.slopeEquiv, ``ScalingSite.Embedded.character_slopes,
+      ``ScalingSite.LexScalar.outgoing_injective, ``ScalingSite.LexScalar.initial_finite_iff,
+      ``ScalingSite.Zero.stalkEquiv, ``ScalingSite.Zero.stalkEquiv_line,
+      ``ScalingSite.Zero.stalkEquiv_germ, ``ScalingSite.Zero.project_stalkEquiv,
+      ``ScalingSite.Zero.stalkEquiv_natural, ``ScalingSite.Geometric.stalk_cases,
+      ``ScalingSite.Valued.stalk_cases] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -391,3 +458,8 @@ run_cmd do
 #print axioms ArithmeticTensor.ScalingSite.Model.character_not_injective
 #print axioms ArithmeticTensor.ScalingSite.Embedded.tensorAut
 #print axioms ArithmeticTensor.ScalingSite.Zero.tensorAut
+#print axioms ArithmeticTensor.ScalingSite.Embedded.stalkEquiv
+#print axioms ArithmeticTensor.ScalingSite.Embedded.slopeEquiv
+#print axioms ArithmeticTensor.ScalingSite.Zero.stalkEquiv
+#print axioms ArithmeticTensor.ScalingSite.Geometric.stalk_cases
+#print axioms ArithmeticTensor.ScalingSite.Valued.stalk_cases

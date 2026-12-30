@@ -326,6 +326,83 @@ noncomputable example (H : OrderedRankOne) :
   Zero.tensorAut H
 ```
 
+#### Scaling Site scalar stalks on page 4
+
+[ScalingStalks](ArithmeticTensor/ScalingStalks.lean) proves the two
+identifications as **semiring isomorphisms**. The source is the inverse
+image of the structure sheaf constructed above. The theorem
+`Geometric.stalk_cases` applies to any geometric inverse image.
+`Valued.stalk_cases` also identifies the character of any point over
+$\mathbb T$.
+
+| Point | Scalar represented by a label and a local section | Character |
+| --- | --- | --- |
+| Embedded $H\subseteq\mathbb R$ | $[x,s]\mapsto [t\mapsto s(xt)]_1$ with $x\in H_{>0}$ | Value at $1$ |
+| Abstract $H$ at zero | $[h,a+kt]\mapsto(a,kh)$ with $h\in H_{>0}$ and $k\in\mathbb Z$ | First coordinate |
+
+Both maps preserve the extra element $-\infty$. In the zero row the affine
+formula is needed only on a neighborhood of the endpoint.
+
+```lean
+import ArithmeticTensor
+
+open ArithmeticTensor ArithmeticTensor.ScalingSite
+open ArithmeticTensor.ArithmeticSite (OrderedRankOne)
+open scoped ArithmeticTensor
+
+noncomputable example (S : Embedded) :
+    S.inverseImage.obj scalars.obj ≃+* slopeGerms S.val :=
+  S.stalkEquiv
+
+example (S : Embedded) (s : S.model.stalk scalars.obj) :
+    (S.stalkEquiv s).val.value = S.model.character s :=
+  S.atOne_stalkEquiv s
+
+noncomputable example (H : OrderedRankOne) :
+    (Zero.inverseImage H).obj scalars.obj ≃+* MaxPlus (ℝ ×ₗ H.obj) :=
+  Zero.stalkEquiv H
+
+example (H : OrderedRankOne) (s : (Zero.model H).stalk scalars.obj) :
+    LexScalar.project H.obj (Zero.stalkEquiv H s) = (Zero.model H).character s :=
+  Zero.project_stalkEquiv H s
+```
+
+**Common comparison.** [ScalingStages](ArithmeticTensor/ScalingStages.lean)
+uses the sheafified representable to prove that passage to a germ is a
+semiring homomorphism. Each element has a representative by an integral
+chart. At a fixed label, two charts represent the same element exactly
+when they agree near the label's location. [ScalingPresentation](ArithmeticTensor/ScalingPresentation.lean)
+reduces comparisons at different labels to this case using a common
+predecessor and dilation.
+
+**Positive labels.** [ScalingSlopes](ArithmeticTensor/ScalingSlopes.lean)
+defines a subsemiring of Mathlib's neighborhood germs at $1$ on the
+half-line. A representative is a finite maximum of affine functions with
+real intercepts and slopes in $H$. Every such maximum comes from an
+integral chart because finitely many slopes have a common positive unit in
+$H$. [ScalingEmbeddedStalk](ArithmeticTensor/ScalingEmbeddedStalk.lean)
+proves that extending a section arbitrarily outside its open gives the
+same germ after rescaling. Inclusions of subgroups preserve the underlying
+germ.
+
+[ScalingSides](ArithmeticTensor/ScalingSides.lean) and
+[ScalingSlopeData](ArithmeticTensor/ScalingSlopeData.lean) give a unique
+normal form for each finite germ. With value $a$ and slopes $\ell\le r$
+in $H$ it is the germ of
+$\max(a+\ell(t-1),a+r(t-1))$. A maximum of two germs with equal values
+takes the smaller left slope and larger right slope. Tropical multiplication
+adds the values and the two slopes. `Embedded.slopeEquiv` records these
+coordinates with a separate bottom element.
+
+**The endpoint.** [ScalingLex](ArithmeticTensor/ScalingLex.lean) uses
+Mathlib's lexicographic product. [ScalingOutgoing](ArithmeticTensor/ScalingOutgoing.lean)
+and [ScalingInitialSlope](ArithmeticTensor/ScalingInitialSlope.lean) show
+that the larger intercept wins near zero, with the larger outgoing slope
+breaking a tie. [ScalingZeroStalk](ArithmeticTensor/ScalingZeroStalk.lean)
+proves that changing $h$ to $nh$ has the same effect as pulling back the
+chart by $t\mapsto nt$. An ordered embedding $f$ acts by
+$(a,b)\mapsto(a,f(b))$.
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -478,6 +555,7 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Direct images | `Algebra.Module.TransferInstance`, `Algebra.Ring.TransferInstance` | Transport algebra along the adjunction on sections and along the equivalence with functions |
 | Arithmetic Site | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Category`, `Data.PNat.Basic` | Positive integer action, category of elements and site point morphisms |
 | Scaling Site | `Topology.Instances.NNReal.Lemmas`, `Topology.Sets.Opens`, `CategoryTheory.Sums.Basic`, `CategoryTheory.Core`, `CategoryTheory.Sites.LeftExact` | Dilation continuity, open covers, the two summands and left exact sheafification |
+| Scaling Site scalar stalks | `Topology.Germ`, `Order.Filter.Germ.Basic`, `Algebra.Order.Monoid.Prod`, `Tactic.Ring` | Germ equality, evaluation, one-sided restrictions and the lexicographic ordered group |
 | Geometric inverse images | `CategoryTheory.Limits.Preserves.Shapes.Equalizers`, `CategoryTheory.Limits.Types.Equalizers` | Lifting equalities to a common refinement |
 | Rational coordinates and prime example | `RingTheory.Coprime.Lemmas`, `Data.Nat.Prime.Basic`, `Tactic.Ring` | Reduced fractions, Bézout coefficients and divisors of prime powers |
 | Rank-one subgroups | `Algebra.Order.Field.Rat`, `Algebra.Order.Monoid.Submonoid`, `Algebra.Group.End` | Rational denominators, subgroup orders and additive automorphisms |
@@ -511,12 +589,15 @@ Site point classification, Frobenius action, scalar stalk and tensor
 stabilizers, including the prime example. Milestone 5b covers the
 Scaling Site, all geometric points and their morphisms, the structure
 semiring, points over the tropical base and evaluated tensor automorphisms.
-A specialization of the adèle calculation to global function fields would need a model of their full
-adèle rings.
+Milestone 5c proves both Scaling Site stalk presentations, their
+naturality and their characters. The separate comparison of isomorphism
+classes with the adèle double quotient on page 1 still requires the right
+quotient by the finite idèlic units $\widehat{\mathbb Z}^{\times}$.
+A specialization to global function fields would need a model of their
+full adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 5c. Scaling Site stalk presentations (pp. 4–5) | 5b | `CategoryTheory.Sites.Point.Basic`, `Topology.Sets.Opens`, `Analysis.Convex.Function` | Identify the embedded stalk with germs at $1$ of slopes in $H$ and the zero stalk with the lexicographic $(\mathbb R\times H)_{\max}$. Relate evaluation to these presentations. Keep the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
 The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
@@ -542,6 +623,7 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.CategoryTheory.Limits.Preserves.Finite Mathlib.CategoryTheory.Limits.Types.Products \
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal \
     Mathlib.Algebra.Order.Field.Rat Mathlib.Algebra.Order.Monoid.Submonoid \
+    Mathlib.Algebra.Order.Monoid.Prod Mathlib.Order.Filter.Germ.Basic \
     Mathlib.Algebra.Group.End Mathlib.Algebra.Group.Subgroup.Basic Mathlib.Algebra.Order.Hom.Monoid \
     Mathlib.Algebra.Module.TransferInstance Mathlib.Algebra.Ring.TransferInstance \
     Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.GroupTheory.GroupAction.Basic \
@@ -568,5 +650,7 @@ condition, and the reciprocal multiplier at exponent $-1$.
 For the Scaling Site it checks the empty cover, the two fiber formulas,
 all three classifications, morphisms between points, uniqueness and
 noninjectivity of evaluation, and the tensor automorphism groups.
+The stalk tests also cover signed slopes, equal-value maxima at both
+kinds of point, maps of ordered groups, projection and tropical zero.
 It prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
