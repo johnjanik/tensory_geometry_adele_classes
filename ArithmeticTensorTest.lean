@@ -155,6 +155,26 @@ theorem iso_iff (χ ψ : A →+* TropicalReal) :
 end SetExample
 end ToposTests
 
+section RankOneTests
+
+open RankOne
+
+example (H : AddSubgroup ℚ) : Subsingleton (stabilizer (inclusion H)) :=
+  inclusion_subsingleton H
+
+-- Multiplication by two moves 1 at the Boolean point with H = ℚ.
+example : Nontrivial (stabilizer (boolean ⊤)) := by
+  let r : scales ⊤ := ⟨Units.mk0 2 (by decide), by
+    exact ⟨show (0 : ℚ) < 2 by decide, fun _ => by simp⟩⟩
+  have hr : r ≠ 1 := by
+    intro h
+    have : (2 : ℚ) = 1 := congrArg (fun a : scales ⊤ => (a.val : ℚ)) h
+    exact (by decide : (2 : ℚ) ≠ 1) this
+  let e := booleanScales ⊤
+  exact ⟨e r |>.toAdd, (e 1).toAdd, fun h => hr (e.injective (Multiplicative.toAdd.injective h))⟩
+
+end RankOneTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -181,7 +201,8 @@ run_cmd do
       ``Topos.Point.squareReconstruction, ``Topos.Point.omegaCore, ``Topos.Point.isTensor_iff_isMonoidal,
       ``Topos.Point.monoidalReconstruction, ``Topos.Point.reconstructionEquivalence,
       ``Topos.siteReconstruction, ``Topos.tropicalReconstruction, ``Topos.tropicalSiteReconstruction,
-      ``SetExample.iso_iff] do
+      ``SetExample.iso_iff, ``RankOne.dichotomy, ``RankOne.exists_scale, ``RankOne.classification,
+      ``RankOne.booleanScales, ``RankOne.inclusion_subsingleton] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -197,3 +218,4 @@ run_cmd do
 #print axioms ArithmeticTensor.Topos.Point.reconstructionEquivalence
 #print axioms ArithmeticTensor.Topos.Point.monoidalReconstruction
 #print axioms SetExample.iso_iff
+#print axioms ArithmeticTensor.RankOne.classification

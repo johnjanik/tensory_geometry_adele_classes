@@ -94,6 +94,25 @@ preservation of a compatible braiding, and gives `Point.monoidalReconstruction`
 with `NatTrans.IsMonoidal`. Constructing a global internal tensor product
 by sheafification on an arbitrary site is separate from the intrinsic theorem.
 
+### Arithmetic Site stabilizers on page 5
+
+[RationalStabilizer](ArithmeticTensor/RationalStabilizer.lean) starts with a
+nonzero additive subgroup $H\subseteq\mathbb Q$ and a semiring character
+$\chi:H_{\max}\to\mathbb T$. The theorem `RankOne.classification` computes
+the group of order-preserving additive automorphisms of $H$ that fix $\chi$.
+
+* If the restriction of $\chi$ to finite scalars is injective, the
+  stabilizer is trivial.
+* Otherwise every finite scalar maps to the tropical unit. Multiplication
+  induces an isomorphism from $\{r\in\mathbb Q^\times\mid r>0,\ rH=H\}$
+  to the stabilizer. `RankOne.booleanStabilizer_apply` gives its action.
+
+The proof clears the denominator of $x/u$ for any nonzero $u\in H$.
+Thus an additive map to a torsion-free abelian group is determined by its
+value at $u$. The file also constructs the Boolean and inclusion characters.
+Identifying the ordered-group model with Mathlib's geometric points of the
+Arithmetic Site remains part of milestone 5.
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -244,6 +263,7 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Symmetric tensor structure | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Monoidal.NaturalTransformation` | Stalkwise coherence and monoidal naturality |
 | General points | `CategoryTheory.Sites.Point.Skyscraper`, `CategoryTheory.Sites.Limits`, `CategoryTheory.Limits.Preserves.Finite`, `CategoryTheory.Limits.Types.Products` | The geometric adjunction, finite limits and product comparison |
 | Direct images | `Algebra.Module.TransferInstance`, `Algebra.Ring.TransferInstance` | Transport algebra along the adjunction on sections and along the equivalence with functions |
+| Rank-one subgroups | `Algebra.Order.Field.Rat`, `Algebra.Order.Monoid.Submonoid`, `Algebra.Group.End` | Rational denominators, subgroup orders and additive automorphisms |
 | Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
 
 ### Relationship to constantterm/gln
@@ -275,7 +295,7 @@ adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 5. Rational sites (pp. 4–5) | 3–4b | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Prove point and stabilizer descriptions, keeping the finite idèlic unit quotient explicit. |
+| 5. Rational sites (pp. 4–5) | 3–4b | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Relate geometric points to the ordered-group model, apply the rank-one calculation and prove the Scaling Site stabilizer descriptions. Keep the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
 The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
@@ -295,6 +315,8 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.CategoryTheory.Sites.Point.Skyscraper Mathlib.CategoryTheory.Sites.Limits \
     Mathlib.CategoryTheory.Limits.Preserves.Finite Mathlib.CategoryTheory.Limits.Types.Products \
     Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal \
+    Mathlib.Algebra.Order.Field.Rat Mathlib.Algebra.Order.Monoid.Submonoid \
+    Mathlib.Algebra.Group.End Mathlib.Algebra.Group.Subgroup.Basic Mathlib.Algebra.Order.Hom.Monoid \
     Mathlib.Algebra.Module.TransferInstance Mathlib.Algebra.Ring.TransferInstance \
     Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.GroupTheory.GroupAction.Basic \
     Mathlib.LinearAlgebra.Finsupp.LinearCombination Mathlib.LinearAlgebra.Finsupp.Supported \
@@ -314,6 +336,7 @@ the symmetric monoidal instances, transport via Mathlib monoidal naturality,
 and the absence of an isomorphism from zero to a nonzero adèle. For page 5 it
 checks the small-site theorem, the action on germs, and the Mathlib monoidal
 interface. Over the topos of sets it proves that two evaluations are tensor
-isomorphic exactly when their characters agree. It prints the
+isomorphic exactly when their characters agree. It checks the two stabilizer
+examples for the rank-one model. It prints the
 axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
