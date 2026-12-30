@@ -7,6 +7,89 @@ these hypotheses separate.
 
 ## What Lean checks
 
+### Tropical points and the rational adèle double quotient on page 1
+
+The page 1 bijections are implemented on isomorphism classes using
+Mathlib's `CategoryTheory.Skeleton`. All three maps are in
+`ArithmeticTensor.RationalAdele`. The first two go from a double class to
+the class of its associated point. Their inverses give the direction
+from points to adèles.
+
+```lean
+import ArithmeticTensor
+
+open ArithmeticTensor ArithmeticTensor.RationalAdele CategoryTheory
+
+noncomputable example :
+    Skeleton (Topos.Point ArithmeticSite.scalars TropicalReal) ≃ DoubleQuotient :=
+  arithmeticEquiv.symm
+
+noncomputable example : Skeleton ScalingSite.Valued ≃ DoubleQuotient :=
+  scalingEquiv.symm
+
+noncomputable example : Skeleton ArithmeticPoint ≃ Skeleton ScalingSite.Valued :=
+  pointClasses
+```
+
+Write $a=(a_\infty,a_f)\in\mathbb A_{\mathbb Q}$. The subgroup and the
+character on its finite tropical elements are
+
+$$
+H(a_f)=\{q\in\mathbb Q\mid q a_v\in\mathcal O_v
+                   \text{ for every finite }v\},\qquad
+\chi_a(q)=\lvert a_\infty\rvert q.
+$$
+
+The character also sends minus infinity to minus infinity. A zero finite
+coordinate imposes no bound at that prime. The character factors through
+the Booleans precisely when $a_\infty=0$.
+
+1. [AdeleDenominators.lean](ArithmeticTensor/AdeleDenominators.lean)
+   proves that $H(a_f)$ is nonzero. Given one permissible valuation at a
+   chosen prime, `exists_at` realizes it by clearing the finitely many
+   other denominators with an integer that is a unit at the chosen prime.
+   Thus $H(a_f)$ determines all the finite valuations.
+2. [AdeleSubgroups.lean](ArithmeticTensor/AdeleSubgroups.lean) constructs
+   a finite adèle for every nonzero additive subgroup $H\subseteq\mathbb Q$.
+   For each prime, the set of valuation exponents of nonzero elements of
+   $H$ either has a largest element or is unbounded above. In the latter
+   case the coordinate is zero. One nonzero element of $H$ ensures the
+   resulting family belongs to the restricted product. The ideal of
+   integer multipliers taking $q$ into $H$ proves the local-to-global
+   membership test `local_global`.
+3. [AdeleUnits.lean](ArithmeticTensor/AdeleUnits.lean) proves `finiteEquiv`,
+   identifying the finite adèles modulo $\prod_v\mathcal O_v^\times$
+   with the embedded rational subgroups. Equal local values give a unit
+   ratio on nonzero coordinates. At two zero coordinates the unit one works.
+4. [AdeleDoubleQuotient.lean](ArithmeticTensor/AdeleDoubleQuotient.lean)
+   defines `DoubleQuotient` on Mathlib's full `𝔸[ℚ]` by the commuting
+   actions of $\mathbb Q^\times$ and $\widehat{\mathbb Z}^{\,\times}$.
+   The integral units have real component one. The sign of the rational
+   multiplier can be absorbed at the finite places. Two representatives
+   $a,b$ have the same class exactly when some $r\in\mathbb Q_{>0}$
+   satisfies $H(a_f)=rH(b_f)$ and
+   $\lvert b_\infty\rvert=r\lvert a_\infty\rvert$.
+5. [ArithmeticWeights.lean](ArithmeticTensor/ArithmeticWeights.lean)
+   proves every tropical character on $H_{\max}$ has a unique nonnegative
+   real weight in the chosen rational coordinates. Ordered isomorphisms
+   between subgroups are positive rational homotheties.
+   [ArithmeticAdele.lean](ArithmeticTensor/ArithmeticAdele.lean) matches the
+   character equation to the double-class criterion and uses
+   `ArithmeticSite.Valued.classification` to cover arbitrary tropical points.
+6. [ScalingAdele.lean](ArithmeticTensor/ScalingAdele.lean) uses the
+   character on finite elements as the location map of a Scaling Site
+   cone. `ArithmeticSite.Valued.toScaling` compares the point groupoids
+   with the tropical base fixed on the Scaling Site. `pointClasses_apply`
+   identifies the classes of the two points attached to any given adèle.
+
+[AdeleComparison.lean](ArithmeticTensor/AdeleComparison.lean) checks the
+zero adèle, giving $\mathbb Q$ and the Boolean character, and the unit
+adèle, giving $\mathbb Z$ and the inclusion character. The finite sign
+idèle with real component $1$ and all finite components $-1$ gives the
+same point class as $1$ on both sites. Their full adèle fiber functors
+on page 3 admit no tensor isomorphism. The comparison on page 1 concerns
+points and does not assert an equivalence of representation categories.
+
 ### General reconstruction on page 5
 
 Let $C$ be the underlying category of a topos and $\mathcal O$ an internal
@@ -752,6 +835,8 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
 | Finite free systems | `LinearAlgebra.Matrix.Kronecker`, `LinearAlgebra.Matrix.ToLin`, `CategoryTheory.Equivalence`, `CategoryTheory.Monoidal.Braided.Basic` | Matrix base change, semilinear operators, tensor products and functor coherence |
 | Character decomposition and duals | `GroupTheory.OrderOfElement`, `Topology.Algebra.Category.ProfiniteGrp.Completion`, `Tactic.LinearCombination` | Finite exponents, compatible regular quotients and cocycle identities |
+| Finite adèles and local tests | `RingTheory.DedekindDomain.FiniteAdeleRing`, `RingTheory.DedekindDomain.AdicValuation.Valuation`, `RingTheory.DedekindDomain.AdicValuation.Completion`, `Order.SuccPred.Archimedean` | Local valuation bounds, integral completions, clearing denominators and greatest exponents |
+| Rational double quotient | `NumberTheory.NumberField.AdeleRing`, `NumberTheory.NumberField.Completion.InfinitePlace`, `GroupTheory.GroupAction.Defs`, `CategoryTheory.Skeletal` | Real coordinate, product action, orbit sets and isomorphism classes |
 | Single-place tensor | `NumberTheory.NumberField.Completion.FinitePlace`, `NumberTheory.NumberField.Completion.InfinitePlace`, `Topology.Algebra.RestrictedProduct.TopologicalSpace` | Local norms, principal embeddings and continuous projection |
 | Local tensor stabilizers | `LinearAlgebra.TensorProduct.Tower`, `LinearAlgebra.TensorProduct.Map` | Scalar extension of linear equivalences and distribution over tensor products |
 
@@ -784,9 +869,7 @@ stabilizers, including the prime example. Milestone 5b covers the
 Scaling Site, all geometric points and their morphisms, the structure
 semiring, points over the tropical base and evaluated tensor automorphisms.
 Milestone 5c proves both Scaling Site stalk presentations, their
-naturality and their characters. The separate comparison of isomorphism
-classes with the adèle double quotient on page 1 still requires the right
-quotient by the finite idèlic units $\widehat{\mathbb Z}^{\times}$.
+naturality and their characters.
 A specialization to global function fields would need a model of their
 full adèle rings.
 
@@ -799,6 +882,10 @@ explicit and allows arbitrary changes of frame as isomorphisms.
 Milestone 7 proves the single-place example on page 8 for number fields.
 It constructs the stabilizer and comparison for finite tensor products
 and arbitrary families of marked tensors in the equivariant sheaf category.
+
+Milestone 8 identifies the isomorphism classes of tropical points on both
+sites with the rational adèle double quotient on page 1. It includes the
+finite unit action and zero coordinates at any set of places.
 
 ## Verification
 
@@ -822,7 +909,7 @@ lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib
     Mathlib.Algebra.Order.Monoid.Prod Mathlib.Order.Filter.Germ.Basic \
     Mathlib.Algebra.Group.End Mathlib.Algebra.Group.Subgroup.Basic Mathlib.Algebra.Order.Hom.Monoid \
     Mathlib.Algebra.Module.TransferInstance Mathlib.Algebra.Ring.TransferInstance \
-    Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.GroupTheory.GroupAction.Basic \
+    Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.CategoryTheory.Skeletal Mathlib.GroupTheory.GroupAction.Basic \
     Mathlib.LinearAlgebra.Finsupp.LinearCombination Mathlib.LinearAlgebra.Finsupp.Supported \
     Mathlib.LinearAlgebra.TensorProduct.Lift Mathlib.LinearAlgebra.TensorProduct.Tower \
     Mathlib.NumberTheory.NumberField.AdeleRing \
@@ -859,5 +946,8 @@ rank-one examples, both dual groups and the ordinary rational action.
 Page 8 tests use both kinds of place, the zero and unit adèles, a
 nonextendible translation, a change of scalars, a repeated factor and
 the simultaneous stabilizer of the sections at all places.
+Page 1 tests cover the two bijections, the zero and unit classes, a sign
+change at infinity, and the distinction between the double quotient
+and the full adèle fibers under multiplication by integral units.
 The suite prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.

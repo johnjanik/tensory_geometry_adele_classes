@@ -161,35 +161,35 @@ def dilate (r : scales H) : AddAut H where
 theorem strictMono_dilate (r : scales H) : StrictMono (dilate r) :=
   fun x y h => mul_lt_mul_of_pos_left (show (x : ℚ) < (y : ℚ) from h) r.property.1
 
+/-- Every order isomorphism between two rational models is a homothety. -/
+theorem exists_ratio {K : AddSubgroup ℚ} [Nontrivial H] (e : H ≃+o K) :
+    ∃ r : ℚ, 0 < r ∧ (∀ x : H, (e x : ℚ) = r * x) ∧ (∀ q : ℚ, q ∈ H ↔ r * q ∈ K) := by
+  obtain ⟨u, hu⟩ := (exists_zero_lt : ∃ u : H, 0 < u)
+  have hu' : (0 : ℚ) < u := hu
+  have heu : (0 : ℚ) < (e u : ℚ) := show (0 : K) < e u from
+    (map_zero e).ge.trans_lt (e.strictMono hu)
+  let r := (e u : ℚ) / (u : ℚ)
+  have hr : 0 < r := div_pos heu hu'
+  let g : H →+ ℚ :=
+    { toFun := fun x => r * (x : ℚ)
+      map_zero' := mul_zero r
+      map_add' := fun x y => mul_add r (x : ℚ) (y : ℚ) }
+  have hg : K.subtype.comp e.toAddEquiv.toAddMonoidHom = g :=
+    hom_ext hu.ne' (div_mul_cancel₀ _ hu'.ne').symm
+  have hm (x : H) : (e x : ℚ) = r * x := DFunLike.congr_fun hg x
+  refine ⟨r, hr, hm, fun q => ⟨fun h => hm ⟨q,h⟩ ▸ (e ⟨q,h⟩).property, fun h => ?_⟩⟩
+  obtain ⟨y, hy⟩ := e.surjective ⟨r * q,h⟩
+  have he : (y : ℚ) = q :=
+    mul_left_cancel₀ hr.ne' ((hm y).symm.trans (congrArg Subtype.val hy))
+  exact he ▸ y.property
+
 /-- Every ordered automorphism has a single positive rational multiplier. -/
 theorem exists_scale [Nontrivial H] (e : AddAut H) (he : StrictMono e) :
     ∃ r : scales H, dilate r = e := by
-  obtain ⟨u, hu⟩ := (exists_zero_lt : ∃ a : H, 0 < a)
-  have hu' : (0 : ℚ) < u := hu
-  have heu : (0 : ℚ) < (e u : ℚ) := by
-    change (0 : H) < e u
-    rw [← map_zero e]
-    exact he hu
-  let r := (e u : ℚ) / (u : ℚ)
-  have hr : 0 < r := div_pos heu hu'
-  let g : H →+ ℚ := {
-    toFun := fun x => r * (x : ℚ)
-    map_zero' := mul_zero r
-    map_add' := fun x y => mul_add r (x : ℚ) (y : ℚ) }
-  have hh : H.subtype.comp e.toAddMonoidHom = g :=
-    hom_ext hu.ne' (div_mul_cancel₀ _ hu'.ne').symm
-  have hmul (x : H) : (e x : ℚ) = r * (x : ℚ) := DFunLike.congr_fun hh x
-  have hmem (x : ℚ) : r * x ∈ H ↔ x ∈ H := by
-    constructor
-    · intro h
-      obtain ⟨y, hy⟩ := e.surjective ⟨r * x, h⟩
-      have hy' : (y : ℚ) = x :=
-        mul_left_cancel₀ hr.ne' ((hmul y).symm.trans (congrArg Subtype.val hy))
-      exact hy' ▸ y.property
-    · intro h
-      exact hmul ⟨x, h⟩ ▸ (e ⟨x, h⟩).property
-  refine ⟨⟨Units.mk0 r hr.ne', hr, hmem⟩, ?_⟩
-  exact AddEquiv.ext (fun x => Subtype.ext (hmul x).symm)
+  let u : H ≃+o H := ⟨e, fun {_ _} => he.le_iff_le⟩
+  obtain ⟨r, hr, hm, hmem⟩ := exists_ratio u
+  refine ⟨⟨Units.mk0 r hr.ne', hr, fun x => (hmem x).symm⟩, ?_⟩
+  exact AddEquiv.ext fun x => Subtype.ext (hm x).symm
 
 theorem dilate_injective [Nontrivial H] :
     Function.Injective (dilate (H := H)) := by

@@ -479,6 +479,65 @@ example (g : Changes A (fun w : Place K => w.line) a) :
 
 end PlaceTests
 
+noncomputable section DoubleQuotientTests
+
+open CategoryTheory NumberField RationalAdele
+open scoped NumberField.AdeleRing
+
+-- Test the entire displayed chain on page 1, with both kinds of point.
+example : Skeleton (Topos.Point ArithmeticSite.scalars TropicalReal) ≃ DoubleQuotient :=
+  arithmeticEquiv.symm
+
+example : Skeleton ScalingSite.Valued ≃ DoubleQuotient := scalingEquiv.symm
+
+example (a : 𝔸[ℚ]) :
+    pointClasses (toSkeleton (arithmeticPoint a)) = toSkeleton (scalingPoint a) :=
+  pointClasses_apply a
+
+example (a b : 𝔸[ℚ]) :
+    Nonempty (arithmeticPoint a ≅ arithmeticPoint b) ↔
+      ∃ (k : ℚˣ) (u : IntegralUnits), k • a * (integralIdele u : 𝔸[ℚ]) = b :=
+  (arithmetic_iso_iff a b).trans (doubleClass_eq a b)
+
+-- The zero adèle has unbounded denominators at every prime and weight zero.
+example : (valued 0).H.carrier = ⊤ := subgroup_zero
+
+example : (valued 0).χ = RankOne.boolean (valued 0).H.carrier :=
+  (boolean_iff 0).mpr (map_zero arch)
+
+-- A zero real component allows a nonzero finite part.
+example (a : FinitePart) :
+    (valued (assemble 0 a)).χ = RankOne.boolean (rank a).carrier :=
+  (boolean_iff _).mpr (arch_assemble 0 a)
+
+example : ¬ Nonempty (arithmeticPoint 0 ≅ arithmeticPoint 1) := by
+  rw [arithmetic_iso_iff, criterion]
+  rintro ⟨r, _, h, _⟩
+  rw [map_one, map_zero, abs_one, abs_zero, mul_zero] at h
+  exact one_ne_zero h
+
+example (q : ℚ) : q ∈ (valued 1).H.carrier ↔ ∃ n : ℤ, (n : ℚ) = q :=
+  mem_subgroup_one q
+
+-- Negating the real coordinate alone gives the same point, even for
+-- noninvertible finite parts.
+example (t : ℝ) (a : FinitePart) :
+    doubleClass (assemble t a) = doubleClass (assemble (-t) a) := by
+  apply (criterion _ _).mpr
+  refine ⟨1, one_pos, ?_, fun q => by rw [one_mul]; rfl⟩
+  rw [arch_assemble, arch_assemble, abs_neg, Rat.cast_one, one_mul]
+
+-- Both kinds of tropical fiber forget the finite units. The full fiber detects them.
+example (u w : IntegralUnits) :
+    Nonempty ((arithmeticPoint (integralIdele u)).TensorIso (arithmeticPoint (integralIdele w))) ∧
+    Nonempty ((scalingPoint (integralIdele u)).obj.TensorIso (scalingPoint (integralIdele w)).obj) ∧
+    (Nonempty (ESheaf.TensorIso (adeleScalars ℚ) (integralIdele u) (integralIdele w)) ↔ u = w) := by
+  have h := (class_integralIdele u).trans (class_integralIdele w).symm
+  exact ⟨(arithmetic_tensorIso_iff _ _).mpr h, (scaling_tensorIso_iff _ _).mpr h,
+    full_tensorIso_iff u w⟩
+
+end DoubleQuotientTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -587,7 +646,22 @@ run_cmd do
       ``Place.stabilizer_of_ne_zero, ``Place.stabilizerEquiv, ``Place.tensor_value_over,
       ``Place.stabilizerOver_of_zero, ``Place.stabilizerOver_of_ne_zero, ``adeleIsotropy,
       ``Place.comparison_apply, ``Place.nonextendible, ``Place.punctured_example,
-      ``Place.comparison_at_origin, ``Place.comparison_surjective_iff] do
+      ``Place.comparison_at_origin, ``Place.comparison_surjective_iff,
+      ``RankOne.exists_ratio, ``RankOne.restriction_mono, ``RankOne.exists_weight,
+      ``RankOne.weightMap_injective, ``ArithmeticSite.Valued.weighted_arrow_iff,
+      ``RationalAdele.integral_iff, ``RationalAdele.exists_at, ``RationalAdele.subgroup_eq_iff,
+      ``RationalAdele.local_global, ``RationalAdele.exists_finitePart, ``RationalAdele.finiteEquiv,
+      ``RationalAdele.subgroup_eq_iff_unit, ``RationalAdele.integralIdele_injective,
+      ``RationalAdele.doubleClass_eq, ``RationalAdele.criterion, ``RationalAdele.valued_restriction,
+      ``RationalAdele.valued_surjective, ``RationalAdele.valued_iso_iff,
+      ``RationalAdele.arithmeticEquiv, ``RationalAdele.arithmeticEquiv_apply,
+      ``RationalAdele.arithmetic_iso_iff, ``RationalAdele.arithmetic_tensorIso_iff,
+      ``ArithmeticSite.Valued.toScaling, ``RationalAdele.scalingEquiv,
+      ``RationalAdele.scaling_iso_iff, ``RationalAdele.scaling_tensorIso_iff,
+      ``RationalAdele.pointClasses_apply, ``RationalAdele.boolean_iff,
+      ``RationalAdele.mem_integralIdele_range, ``RationalAdele.subgroup_zero,
+      ``RationalAdele.mem_subgroup_one, ``RationalAdele.unit_character,
+      ``RationalAdele.full_tensorIso_iff, ``RationalAdele.finite_sign_example] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -636,3 +710,8 @@ run_cmd do
 #print axioms ArithmeticTensor.Place.nonextendible
 #print axioms ArithmeticTensor.Place.comparison_surjective_iff
 #print axioms ArithmeticTensor.ESheaf.jointComparison
+#print axioms ArithmeticTensor.RationalAdele.finiteEquiv
+#print axioms ArithmeticTensor.RationalAdele.arithmeticEquiv
+#print axioms ArithmeticTensor.RationalAdele.scalingEquiv
+#print axioms ArithmeticTensor.RationalAdele.pointClasses_apply
+#print axioms ArithmeticTensor.RationalAdele.finite_sign_example
