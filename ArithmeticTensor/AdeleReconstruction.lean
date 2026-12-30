@@ -3,7 +3,7 @@ module
 public import ArithmeticTensor.Idele
 public import ArithmeticTensor.TropicalTopology
 public import ArithmeticTensor.ContinuousScalars
-public import ArithmeticTensor.FiberGroupoid
+public import ArithmeticTensor.MonoidalFiber
 
 /-!
 # Tensor reconstruction on the full adèle action groupoid
@@ -77,5 +77,12 @@ theorem adeleAutSubsingleton {a : 𝔸[K]} (ha : a ≠ 0) :
   intro f g
   apply (adeleReconstruction a a).injective
   exact Subtype.ext ((h _).trans (h _).symm)
+
+/-- The page 3 bijection stated solely with ordinary natural isomorphisms
+and Mathlib's monoidal naturality predicate. -/
+def adeleMonoidalReconstruction {L : Type} [Field L] [NumberField L] (a b : 𝔸[L]) :
+    {η : adeleFiber a ≅ adeleFiber b // η.hom.IsMonoidal} ≃ {k : Lˣ // k • a = b} :=
+  letI : T2Space 𝔸[L] := adeleHausdorff L
+  monoidalReconstruction (adeleScalars L) MaxTropical.add_self a b
 
 end ArithmeticTensor

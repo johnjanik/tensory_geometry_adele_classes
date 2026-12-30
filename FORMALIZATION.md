@@ -7,11 +7,96 @@ these hypotheses separate.
 
 ## What Lean checks
 
-The first milestone is complete. The library also checks the number field
-case of the action and the open-set test on page 3. Import
-`ArithmeticTensor` for the whole library or `ArithmeticTensor.Tropical` for
-the group-like theorem alone. Use `open scoped ArithmeticTensor` to enable
-the max-plus instances without changing Mathlib globally.
+For a number field $K$, the library proves the reconstruction theorem of
+page 3 for **all equivariant semimodule sheaves**. For any two adèles $a,b$,
+
+$$
+\operatorname{Iso}^{\otimes}(\omega_a,\omega_b)
+\simeq \{k\in K^\times \mid k\cdot a=b\}.
+$$
+
+The right side uses multiplication on the full adèle ring. At the origin the
+tensor automorphisms correspond to all of $K^\times$. At any nonzero adèle
+there is only the identity. Composition corresponds to multiplication.
+
+The main entry point is
+[`adeleMonoidalReconstruction`](ArithmeticTensor/AdeleReconstruction.lean).
+The following example uses Mathlib's natural isomorphisms and
+`CategoryTheory.NatTrans.IsMonoidal`.
+
+```lean
+import ArithmeticTensor
+
+open ArithmeticTensor CategoryTheory NumberField
+open scoped ArithmeticTensor NumberField.AdeleRing
+
+noncomputable example {K : Type} [Field K] [NumberField K] (a b : 𝔸[K]) :
+    {η : adeleFiber a ≅ adeleFiber b // η.hom.IsMonoidal} ≃
+      {k : Kˣ // k • a = b} :=
+  adeleMonoidalReconstruction a b
+```
+
+### How the proof works
+
+1. [Sheaf](ArithmeticTensor/Sheaf.lean) defines `Scalars` and `ESheaf`
+   using the étale description by stalks and local sections. Every germ
+   extends locally and equal germs of sections agree on a neighborhood.
+   `ESheaf.glue` proves unique gluing for arbitrary open covers.
+   [ContinuousScalars](ArithmeticTensor/ContinuousScalars.lean) realizes
+   the structure sheaf by continuous function germs. Its sections are
+   characterized by `sections_iff`. [TropicalTopology](ArithmeticTensor/TropicalTopology.lean)
+   supplies the order topology, including continuity at minus infinity.
+2. [Fiber](ArithmeticTensor/Fiber.lean) constructs the functor `omega`
+   using $R\otimes_{\mathcal O_x}E_x$. The universal property `desc` and
+   `fiber_ext` let us work on germs. The transport maps form natural
+   isomorphisms satisfying the identity and composition laws.
+3. [Free](ArithmeticTensor/Free.lean) and [Generators](ArithmeticTensor/Generators.lean)
+   construct $P_U$, prove the basis formula after evaluation, and construct
+   the equivariant morphism $P_U\to E$ associated to a local section.
+4. [Rigidity](ArithmeticTensor/Rigidity.lean) proves a strengthening for
+   nontrivial commutative semirings with idempotent addition and no zero
+   divisors. Take a nonzero term of the image of a basis vector. Its inverse
+   image is bounded by the original vector in the order $v\le w$ defined
+   by $v+w=w$. It can therefore have only the original label. The
+   augmentation fixes the weight. This argument needs only naturality,
+   invertibility and the unit condition. The earlier coalgebra proof below
+   applies to more general coefficients.
+5. [Reconstruction](ArithmeticTensor/Reconstruction.lean) uses naturality
+   for $P_U\to P_X$ in both directions. The open sets distinguish points
+   by $T_0$. Naturality for $P_U\to E$ then determines the action on every
+   germ. `isTensor_iff_unital` shows that every unital natural isomorphism
+   in this setting is tensorial.
+6. [FiberGroupoid](ArithmeticTensor/FiberGroupoid.lean) proves an equivalence
+   of the action groupoid with the groupoid of the family of fiber functors.
+   [AdeleReconstruction](ArithmeticTensor/AdeleReconstruction.lean) specializes
+   the result, identifies the action on arbitrary vectors, and computes
+   isotropy at zero and at nonzero adèles.
+
+### Tensor structure and comparison
+
+[TensorGerms](ArithmeticTensor/TensorGerms.lean) proves open agreement of
+local tensor expressions by constructing a balanced map into additive
+germs. [SheafTensor](ArithmeticTensor/SheafTensor.lean) proves the universal
+property for all equivariant [bilinear pairings](ArithmeticTensor/Pairing.lean).
+[TensorComparison](ArithmeticTensor/TensorComparison.lean) constructs the
+linear equivalence
+$\omega_x(E)\otimes_R\omega_x(F)\simeq\omega_x(E\otimes_{\mathcal O}F)$
+and proves that preservation of all pairings and the unit agrees with the
+ordinary tensor and unit squares.
+
+[TensorStructure](ArithmeticTensor/TensorStructure.lean) and
+[MonoidalSheaf](ArithmeticTensor/MonoidalSheaf.lean) give Mathlib's
+`SymmetricCategory` instance. [MonoidalFiber](ArithmeticTensor/MonoidalFiber.lean)
+checks strong monoidal coherence, preservation of symmetry and
+`isTensor_iff_isMonoidal`. Mathlib's monoidal instance on `SemimoduleCat`
+uses a common universe for scalars and carriers, so this last interface
+uses $K$ in `Type`. The explicit tensor comparisons, `adeleReconstruction`
+and `adeleFiberGroupoidEquivalence` also handle $K$ in a higher universe.
+
+### Algebraic results and the regular object
+
+Import `ArithmeticTensor.Tropical` for the group-like theorem alone. Use
+`open scoped ArithmeticTensor` to enable the max-plus instances.
 
 | Module | Main declarations in `ArithmeticTensor` | Result |
 | --- | --- | --- |
@@ -22,14 +107,6 @@ the max-plus instances without changing Mathlib globally.
 | [Transport](ArithmeticTensor/Transport.lean) | `translatedFiberEquiv`, `regularTransportEquiv`, `regularTransportEquiv_comp` | For a group acting on a T₀ space, preservation of the prescribed open subspaces recovers the target. Composition agrees with multiplication. |
 | [Adele](ArithmeticTensor/Adele.lean) | `adeleTransportEquiv`, `adele_stabilizer_zero`, `adele_stabilizer_of_ne_zero` | The action of field units on the full adèle ring of a number field has full stabilizer at zero and trivial stabilizer elsewhere. |
 | [Idele](ArithmeticTensor/Idele.lean) | `ideleEquivalence`, `principalIdeleIso`, `ideleClassAction_injective`, `ideleFunctor_iso_iff` | Two idèles give naturally isomorphic symmetries of the action groupoid exactly when they give the same idèle class. |
-
-The transport proof **starts from the stated fiber description** of the
-objects $P_U$. It checks the first two steps of page 3 at the level of
-fibers. To finish reconstruction, construct those sheaves, identify their
-evaluated fibers, derive the subspace conditions from naturality, and prove
-that the regular component determines the action on every germ. The
-function field case and the calculations for the two rational sites remain
-open in this project.
 
 ## First milestone — recover a set from its free coalgebra
 
@@ -65,7 +142,7 @@ Lake dependency. Track `lean-toolchain`, `lakefile.toml` and the resolved
 `lake-manifest.json`. Keep downloads and build products under ignored `.lake/`.
 The module names below are relative to `Mathlib` and include transitive imports.
 
-| First milestone | Mathlib modules | What to reuse |
+| Construction | Mathlib modules | What to reuse |
 | --- | --- | --- |
 | Free coalgebra | `RingTheory.Coalgebra.Basic`, `RingTheory.Coalgebra.GroupLike` | `Finsupp.instCoalgebra`, `comul_single`, `counit_single`, `IsGroupLikeElem`, `GroupLike` |
 | Tensor coordinates | `LinearAlgebra.TensorProduct.Map`, `LinearAlgebra.TensorProduct.Associator` | Tensor products of coordinate projections and the scalar unitor |
@@ -73,6 +150,10 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Transport | `RingTheory.Coalgebra.Equiv`, `RingTheory.Coalgebra.Hom` | Coalgebra equivalences and preservation of group-like elements |
 | Open subspaces | `LinearAlgebra.Finsupp.Supported`, `Topology.Separation.Basic` | Supported submodules, their free bases and the T₀ separation criterion |
 | Idèle symmetries | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Monoidal.End`, `CategoryTheory.Monoidal.Skeleton`, `GroupTheory.QuotientGroup.Defs` | Principal subgroup, composition of endofunctors, isomorphism classes and quotient maps |
+| Equivariant sheaves | `Topology.Germ`, `Topology.Algebra.ConstMulAction`, `Topology.Algebra.Ring.Basic`, `Topology.Sets.Opens` | Scalar germs, evaluation, and open translates |
+| Evaluated fibers | `Algebra.Category.ModuleCat.Semi`, `LinearAlgebra.TensorProduct.Lift`, `LinearAlgebra.Finsupp.LinearCombination` | Semimodules, base change and extension from a free basis |
+| Symmetric tensor structure | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Monoidal.NaturalTransformation` | Stalkwise coherence and monoidal naturality |
+| Max-plus topology | `Analysis.SpecialFunctions.Log.Basic`, `Topology.Order.Lattice` | Order isomorphism with the nonnegative reals |
 
 ### Relationship to constantterm/gln
 
@@ -92,14 +173,18 @@ It serves as a reference. All proofs here compile against the single Mathlib
 pin above without importing any challenge statements or adding a second
 toolchain.
 
-## Subsequent milestones and prerequisites
+## Further milestones
+
+The action, semimodule sheaf and reconstruction milestones 2–4 are complete
+for number fields on the full quotient. The proof uses an étale model for
+topological group actions. The next generalization is the point-functor
+comparison for arbitrary semiringed topoi on page 5. A specialization to
+global function fields would also need a model of their full adèle rings.
 
 | Step | Depends on | Mathlib entry points | Result to check |
 | --- | --- | --- | --- |
-| 2. Adèle action (pp. 2–3, 8) | 1 for the regular action | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Action`, `GroupTheory.GroupAction.Basic` | Construct the action of the units of a number field on its full adèle ring. Prove the isotropy formulas at zero and away from zero. Keep the idèle class quotient separate. |
-| 3. Semimodule sheaves (pp. 2–5) | 1 | `Algebra.Category.ModuleCat.Monoidal.Symmetric`, `CategoryTheory.Sites.Point.Basic`, `CategoryTheory.Sites.Point.Monoidal` | Define sheaves of semimodules over varying semiring sheaves and scalar-extended fibers. Prove the free-object and tensor comparison isomorphisms. The bundled `SheafOfModules` uses rings. |
-| 4. Reconstruction (pp. 3, 5) | 1–3 | `CategoryTheory.Sites.Point.Category`, `CategoryTheory.Monoidal.Functor` | Recover maps on labels naturally in the sheaf of sets. Use the free sheaves on translates of open sets to prove the arrow criterion and composition law. |
-| 5. Rational sites (pp. 4–5) | 3–4 | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Prove point and stabilizer descriptions, keeping the finite idèlic unit quotient explicit. |
+| 4b. General point theorem (p. 5) | 1, 3–4 | `CategoryTheory.Sites.Point.Basic`, `CategoryTheory.Sites.Point.Monoidal`, `CategoryTheory.Sites.Point.Category` | Recover the isomorphism of inverse-image functors on all sheaves of sets. Prove scalar compatibility and its converse. |
+| 5. Rational sites (pp. 4–5) | 3–4b | `CategoryTheory.SingleObj`, `CategoryTheory.Sites.Point.Basic`, `Algebra.Tropical.Basic` | Define the Frobenius action, dilation site and sheaf of integral-slope convex functions. Prove point and stabilizer descriptions, keeping the finite idèlic unit quotient explicit. |
 | 6. Finite free models (pp. 6–7) | 1 and the site definitions in 5 | `CategoryTheory.Action.Monoidal`, `RepresentationTheory.Basic`, `Topology.Algebra.Category.ProfiniteGrp.Completion` | Classify invertible tropical matrices, normalize cocycles, identify intertwiners, then compute the two tensor automorphism groups. |
 
 The finite-group reconstruction in `RepresentationTheory.Tannaka` assumes an
@@ -112,17 +197,25 @@ From the repository root with Elan installed, fetch the compiled imports,
 build the library, then run the regression tests.
 
 ```sh
-lake exe cache get Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Algebra.Tropical.Basic \
-    Mathlib.Basic.Real.Basic Mathlib.LinearAlgebra.Finsupp.Supported \
-    Mathlib.CategoryTheory.Action Mathlib.Topology.Separation.Basic \
-    Mathlib.GroupTheory.GroupAction.Basic Mathlib.NumberTheory.NumberField.AdeleRing \
-    Mathlib.CategoryTheory.Monoidal.End Mathlib.CategoryTheory.Monoidal.Skeleton
+lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib.Algebra.Category.ModuleCat.Semi \
+    Mathlib.Algebra.Tropical.Basic Mathlib.Analysis.SpecialFunctions.Log.Basic \
+    Mathlib.Basic.Real.Basic Mathlib.CategoryTheory.Action \
+    Mathlib.CategoryTheory.Monoidal.End Mathlib.CategoryTheory.Monoidal.NaturalTransformation \
+    Mathlib.CategoryTheory.Monoidal.Skeleton Mathlib.GroupTheory.GroupAction.Basic \
+    Mathlib.LinearAlgebra.Finsupp.LinearCombination Mathlib.LinearAlgebra.Finsupp.Supported \
+    Mathlib.LinearAlgebra.TensorProduct.Lift Mathlib.NumberTheory.NumberField.AdeleRing \
+    Mathlib.RingTheory.Coalgebra.GroupLike Mathlib.Topology.Algebra.ConstMulAction \
+    Mathlib.Topology.Algebra.Ring.Basic Mathlib.Topology.Germ \
+    Mathlib.Topology.Order.Lattice Mathlib.Topology.Separation.Basic \
+    Mathlib.Topology.Sets.Opens
 lake build
 lake test
 ```
 
 [ArithmeticTensorTest.lean](ArithmeticTensorTest.lean) checks both tropical
 operations and identities, empty and infinite index types, a wrong weight,
-two distinct labels, and the order of the regular action. It prints the
+two distinct labels, and the order of the regular action. It also checks
+the symmetric monoidal instances, transport via Mathlib monoidal naturality,
+and the absence of an isomorphism from zero to a nonzero adèle. It prints the
 axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.

@@ -4,7 +4,7 @@ import ArithmeticTensor
 meta import Lean.Util.CollectAxioms
 meta import Lean.Elab.Command
 
-/-! # Regression checks for the free tropical coalgebra -/
+/-! # Regression checks for the free tropical coalgebra and reconstruction -/
 
 open ArithmeticTensor MaxTropical
 open scoped ArithmeticTensor
@@ -45,6 +45,33 @@ example {X G : Type*} [TopologicalSpace X] [T0Space X] [Group G] [MulAction G X]
       Finsupp.single (f.hom * g) 1 := by
   rw [regularTransportEquiv_apply, leftShift, relabel_single]
 
+noncomputable section Reconstruction
+
+open CategoryTheory NumberField
+open scoped NumberField.AdeleRing
+
+variable {K : Type} [Field K] [NumberField K]
+
+-- Check the actual Mathlib structures available to downstream users.
+example : SymmetricCategory (AdeleSheaf K) := inferInstance
+example (a : 𝔸[K]) : (adeleFiber a).Monoidal := inferInstance
+example (a : 𝔸[K]) : (adeleFiber a).Braided := inferInstance
+
+-- A multiplication arrow induces a monoidal isomorphism on the entire category.
+example (a : 𝔸[K]) (k : Kˣ) :
+    (ESheaf.shiftIso (adeleScalars K) k (x := a) rfl).hom.IsMonoidal :=
+  (ESheaf.isTensor_iff_isMonoidal _).mp (ESheaf.shift_isTensor _ _ _)
+
+-- No monoidal isomorphism takes the zero fiber to a nonzero adèle.
+example (a : 𝔸[K]) (ha : a ≠ 0) :
+    IsEmpty {η : adeleFiber (0 : 𝔸[K]) ≅ adeleFiber a // η.hom.IsMonoidal} := by
+  constructor
+  intro η
+  obtain ⟨k, hk⟩ := adeleMonoidalReconstruction 0 a η
+  exact ha (hk.symm.trans (smul_zero k))
+
+end Reconstruction
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -60,7 +87,9 @@ run_cmd do
       ``ESheaf.isTensor_iff_unital, ``ESheaf.reconstruction, ``ESheaf.reconstructionEquivalence,
       ``ContinuousScalars.sections_iff, ``tropicalContinuousMul, ``adeleReconstruction,
       ``adeleReconstruction_apply, ``adeleFiberGroupoidEquivalence, ``adeleAutZero,
-      ``adeleAutSubsingleton] do
+      ``adeleAutSubsingleton, ``ESheaf.Tensor.Good.agree, ``ESheaf.Pairing.lift_unique,
+      ``ESheaf.tensorComparison, ``ESheaf.isTensor_iff_square, ``ESheaf.omegaCore,
+      ``ESheaf.isTensor_iff_isMonoidal, ``adeleMonoidalReconstruction] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -71,3 +100,4 @@ run_cmd do
 #print axioms ArithmeticTensor.ideleFunctor_iso_iff
 #print axioms ArithmeticTensor.ESheaf.reconstructionEquivalence
 #print axioms ArithmeticTensor.adeleFiberGroupoidEquivalence
+#print axioms ArithmeticTensor.adeleMonoidalReconstruction
