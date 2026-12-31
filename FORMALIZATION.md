@@ -676,6 +676,102 @@ induction on the word give `Word.comparison` with codomain
 $G_{t,x}(A)$. For any family of words, `jointComparison` lands in the
 intersection of their stabilizers.
 
+### The complex crossed product on page 2
+
+For a number field, `adeleCrossedProduct K` is the full crossed product
+$C_0(\mathbb A_K,\mathbb C)\rtimes K^\times$. For a finite extension of
+$F(X)$ with $F$ finite, use `FunctionAdeles.adeleCrossedProduct F K`.
+[Both specializations](ArithmeticTensor/AdeleCrossedProduct.lean) use the
+same action on the entire adèle ring as the tropical construction. The
+group is discrete. The analytic representation category uses Hilbert
+spaces and bounded linear intertwiners.
+
+[Covariant](ArithmeticTensor/Covariant.lean) defines
+$\alpha_k f(a)=f(k^{-1}a)$ by inverse pullback. A pair consists of a
+complex star representation $\pi$ of $C_0$ and a unitary representation
+$U$ with $U_k\pi(f)=\pi(\alpha_k f)U_k$. Here are the conjugation law
+and the universal property, as checked in the test suite.
+
+```lean
+open ArithmeticTensor ArithmeticTensor.Crossed NumberField
+open scoped ZeroAtInfty NumberField.AdeleRing
+
+variable {K : Type} [Field K] [NumberField K]
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+example (P : adeleCovariant K H) (k : Kˣ) (f : C₀(𝔸[K], ℂ)) :
+    P.op k * P.π f * P.op k⁻¹ = P.π (translate k f) :=
+  adeleCovariance P k f
+
+example (P : adeleCovariant K H) :
+    ∃! ρ : adeleCrossedProduct K →⋆ₙₐ[ℂ] (H →L[ℂ] H),
+      ∀ k f, ρ (monomial k f) = P.π f * P.op k :=
+  adeleIntegratedForm P
+```
+
+#### The full norm and the dense algebra
+
+[CrossedProduct](ArithmeticTensor/CrossedProduct.lean) constructs
+`Crossed.Full G X` for any discrete group acting by homeomorphisms.
+It sends $f\delta_g$ to the family $(\pi(f)U_g)_{(\pi,U)}$ in the bounded
+product of operator algebras. The norm of each component is at most
+$\|f\|_\infty$. The norm closure of their linear span carries Mathlib's
+`NonUnitalCStarAlgebra` structure. No unit or group elements in the
+coefficient algebra are required. The universal norm ranges over
+covariant pairs on Hilbert spaces in the same Lean universe as $G$.
+The construction uses the full norm throughout. A comparison with the
+reduced crossed product is outside the proof.
+
+[CrossedCoefficients](ArithmeticTensor/CrossedCoefficients.lean) gives a
+dense, injective map `polynomial` from `G →₀ C₀(X, ℂ)`. Its multiplication
+and involution follow from
+
+$$
+(f\delta_g)(h\delta_k)=f\,\alpha_g(h)\delta_{gk},\qquad
+(f\delta_g)^*=\alpha_{g^{-1}}(\bar f)\delta_{g^{-1}}.
+$$
+
+The [regular pair at $x$](ArithmeticTensor/OrbitRepresentation.lean)
+acts on $\ell^2(G)$ by $(\pi_x(f)U_g\xi)(j)=f(jx)\xi(g^{-1}j)$.
+For a finite sum $a$, its matrix entry in row $1$ and column $g^{-1}$
+is $a_g(x)$, even when $x$ is fixed by the whole group.
+Thus $\|a_g\|_\infty\leq\|a\|\leq\sum_k\|a_k\|_\infty$ and
+`fourier g` extends coefficient extraction contractively to the completion.
+In particular the copy of $C_0$ at the identity is isometric.
+
+#### Recovering covariant representations
+
+[Integration](ArithmeticTensor/IntegratedForm.lean) sends each pair to
+the unique star representation with $f\delta_g\mapsto\pi(f)U_g$.
+[Recovery](ArithmeticTensor/CrossedRecovery.lean) starts from a
+nondegenerate representation $\rho$, meaning that the vectors
+$\rho(a)\xi$ have dense linear span. The coefficient action is
+$\pi(f)=\rho(f\delta_1)$. On the dense family $\rho(f\delta_g)\xi$,
+the required $U_k$ sends each vector to
+$\rho(\alpha_k(f)\delta_{kg})\xi$. Preservation of the Gram matrix
+gives an [isometric extension](ArithmeticTensor/HilbertTotal.lean), and
+the group law gives its inverse. This recovers the unitaries without
+evaluating $\rho$ at a formal $\delta_k$.
+
+[CrossedCorrespondence](ArithmeticTensor/CrossedCorrespondence.lean)
+proves both inverse identities under nondegeneracy and characterizes
+the intertwiners. [CrossedCategory](ArithmeticTensor/CrossedCategory.lean)
+bundles the Hilbert spaces and proves that integration is an equivalence
+`Covariant G X ≌ Representation G X`. It leaves each underlying Hilbert
+space and bounded intertwining operator unchanged.
+
+The [number field](ArithmeticTensor/AdeleCompact.lean) and
+[function field](ArithmeticTensor/FunctionCompact.lean) proofs of local
+compactness reduce to [finite covers of local unit balls](ArithmeticTensor/CompactUnitBall.lean).
+For a prime ideal use representatives modulo the ideal. At a function
+field place choose a pole $x$ and bound the size of a family independent
+over $F$ modulo the ball of radius $|x|^{-1}$ by $[K:F(x)]$.
+[Separation by $C_0$ functions](ArithmeticTensor/CrossedSeparation.lean)
+then proves [nondegeneracy of every regular pair and noncommutativity](ArithmeticTensor/AdeleAnalytic.lean)
+for both fields. For $k\ne 1$, take $f(1)=1$ and $f(k^{-1})=0$.
+The two products of $f\delta_1$ and $f\delta_k$ have different
+$k$-coefficients at the unit adèle.
+
 ### Reconstruction for adèles on page 3
 
 For a number field $K$, the library proves the reconstruction theorem of
@@ -913,6 +1009,9 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Function field places | `NumberTheory.FunctionField`, `Analysis.AbsoluteValue.Equivalence`, `Analysis.Normed.Field.Ultra`, `RingTheory.Valuation.IsTrivialOn` | Finite degree over a transcendental parameter, weak approximation and the degree test at a pole |
 | Extension of places | `Analysis.Normed.Unbundled.SpectralNorm`, `FieldTheory.IsAlgClosed.AlgebraicClosure`, `Data.Int.WithZero`, `FieldTheory.RatFunc.AsPolynomial` | Extend absolute values, realize the degree and $X$-adic valuations over the reals |
 | Function field adèles | `Topology.Algebra.RestrictedProduct.TopologicalSpace`, `Topology.IsLocalHomeomorph`, `Algebra.Field.ZMod` | All-place restricted product, étale charts and the $\mathbb F_2(X)$ tests |
+| Complex crossed product | `Analysis.CStarAlgebra.ContinuousMap`, `Analysis.CStarAlgebra.ContinuousLinearMap`, `Analysis.CStarAlgebra.Hom`, `Analysis.CStarAlgebra.lpSpace` | Complex functions vanishing at infinity, operator algebras, contractive star homomorphisms and the bounded product |
+| Covariant representations | `Analysis.InnerProductSpace.l2Space`, `Analysis.Normed.Operator.Extend`, `CategoryTheory.EqToHom` | Regular representations, extension of isometries and the categorical correspondence |
+| Compactness and separation | `NumberTheory.NumberField.InfiniteAdeleRing`, `NumberTheory.NumberField.Completion.FinitePlace`, `Topology.Algebra.Group.Compact`, `Topology.UrysohnsLemma` | Compact local neighborhoods, local compactness and compactly supported functions |
 | Finite local frames | `CategoryTheory.ObjectProperty.FullSubcategory`, `Topology.Germ` | Full subcategory and determination of a scalar section by its values |
 | Idèle symmetries | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Monoidal.End`, `CategoryTheory.Monoidal.Skeleton`, `GroupTheory.QuotientGroup.Basic` | Principal subgroup, composition of endofunctors, isomorphism classes and quotient maps |
 | Equivariant sheaves | `Topology.Germ`, `Topology.Algebra.ConstMulAction`, `Topology.Algebra.Ring.Basic`, `Topology.Sets.Opens` | Scalar germs, evaluation, and open translates |
@@ -983,7 +1082,12 @@ finite unit action and zero coordinates at any set of places.
 Milestone 9 extends the page 2–3 reconstruction and idèle class action to
 global function fields on the full restricted product. It includes the
 topology on recovered arrows and the local frame argument for joint
-faithfulness. The complex crossed product on page 2 is outside this result.
+faithfulness.
+
+Milestone 10 constructs the full complex crossed product on page 2 for
+number fields and global function fields. It proves the integrated-form
+correspondence, the equivalence of nondegenerate representation categories
+and noncommutativity of the adèle algebra.
 
 ## Verification
 
@@ -993,6 +1097,11 @@ build the library, then run the regression tests.
 ```sh
 lake exe cache get Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric Mathlib.Algebra.Category.ModuleCat.Semi \
     Mathlib.Algebra.Tropical.Basic Mathlib.Analysis.SpecialFunctions.Log.Basic \
+    Mathlib.Analysis.CStarAlgebra.ContinuousMap Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap \
+    Mathlib.Analysis.CStarAlgebra.Hom Mathlib.Analysis.CStarAlgebra.lpSpace \
+    Mathlib.Analysis.InnerProductSpace.l2Space Mathlib.Analysis.Normed.Operator.Extend \
+    Mathlib.NumberTheory.NumberField.InfiniteAdeleRing Mathlib.NumberTheory.NumberField.Completion.FinitePlace \
+    Mathlib.Topology.UrysohnsLemma Mathlib.Topology.Algebra.Group.Compact Mathlib.CategoryTheory.EqToHom \
     Mathlib.Basic.Real.Basic Mathlib.CategoryTheory.Action \
     Mathlib.CategoryTheory.Monoidal.End Mathlib.CategoryTheory.Monoidal.NaturalTransformation \
     Mathlib.CategoryTheory.SingleObj Mathlib.CategoryTheory.Sites.Point.Category Mathlib.Data.PNat.Basic \
@@ -1058,5 +1167,9 @@ $\mathbb F_2(X)$, check symmetric monoidal fibers, inverses and principal idèle
 and detect the places above infinity by evaluating local sections on a
 nonzero nonunit. They also check the joint faithfulness statement and
 failure of single evaluation on finite locally free objects.
+The analytic tests check the covariance convention, twisted product and
+adjoint, integration and recovery, intertwiners and coefficient extraction
+at the fixed origin. They specialize the equivalence and noncommutativity
+to $\mathbb Q$ and $\mathbb F_2(X)$.
 The suite prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.

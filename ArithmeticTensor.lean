@@ -1,5 +1,6 @@
 module
 
+public import ArithmeticTensor.AdeleAnalytic
 public import ArithmeticTensor.AdeleComparison
 public import ArithmeticTensor.AdeleReconstruction
 public import ArithmeticTensor.ArithmeticPrime

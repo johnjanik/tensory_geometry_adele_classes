@@ -609,6 +609,90 @@ end ArithmeticTensor.FunctionAdeles
 
 end FunctionFieldTests
 
+noncomputable section AnalyticTests
+
+open CategoryTheory NumberField ArithmeticTensor.Crossed
+open scoped ZeroAtInfty NumberField.AdeleRing ENNReal
+
+variable {K : Type} [Field K] [NumberField K]
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+example : NonUnitalCStarAlgebra (adeleCrossedProduct K) := inferInstance
+
+example (P : adeleCovariant K H) (k : Kˣ) (f : C₀(𝔸[K], ℂ)) :
+    P.op k * P.π f * P.op k⁻¹ = P.π (translate k f) :=
+  adeleCovariance P k f
+
+example (k : Kˣ) (f : C₀(𝔸[K], ℂ)) (a : 𝔸[K]) :
+    translate k f a = f (algebraMap K 𝔸[K] k.val⁻¹ * a) :=
+  adelePullback k f a
+
+example (P : adeleCovariant K H) :
+    ∃! ρ : adeleCrossedProduct K →⋆ₙₐ[ℂ] (H →L[ℂ] H),
+      ∀ k f, ρ (monomial k f) = P.π f * P.op k :=
+  adeleIntegratedForm P
+
+example (ρ : Crossed.Rep Kˣ 𝔸[K] H) (h : Nondegenerate ρ) :
+    (Crossed.Rep.recover h).integrated = ρ := Crossed.Rep.integrated_recover h
+
+example (P Q : adeleCovariant K H) (hP : Nondegenerate P.π) (T : H →L[ℂ] H) :
+    P.Intertwines Q T ↔ Crossed.Rep.Intertwines P.integrated Q.integrated T :=
+  intertwines_iff hP
+
+example : (integrate Kˣ 𝔸[K]).IsEquivalence := inferInstance
+
+example : Covariant ℚˣ 𝔸[ℚ] ≌ Representation ℚˣ 𝔸[ℚ] :=
+  adeleRepresentationEquivalence ℚ
+
+example (k l : Kˣ) (f h : C₀(𝔸[K], ℂ)) :
+    polynomial (Finsupp.single k f) * polynomial (Finsupp.single l h) =
+      monomial (k * l) (f * translate k h) := by
+  rw [polynomial_single, polynomial_single, monomial_mul]
+
+example (k : Kˣ) (f : C₀(𝔸[K], ℂ)) :
+    star (monomial k f) = monomial k⁻¹ (translate k⁻¹ (star f)) :=
+  monomial_star k f
+
+example (P : adeleCovariant K H) (a : Kˣ →₀ C₀(𝔸[K], ℂ)) :
+    P.integrated (polynomial a) = ∑ k ∈ a.support, P.π (a k) * P.op k :=
+  P.integrated_polynomial a
+
+example (a : Kˣ →₀ C₀(𝔸[K], ℂ)) (k : Kˣ) :
+    fourier k (polynomial a) = a k := fourier_polynomial k a
+
+-- The orbit is a singleton here. The regular action still sees every group label.
+example [DecidableEq Kˣ] (a : Kˣ →₀ C₀(𝔸[K], ℂ)) (k : Kˣ) :
+    (Orbit.regular Kˣ (0 : 𝔸[K])).integrated (polynomial a) (lp.single 2 k⁻¹ 1) 1 = a k 0 :=
+  matrix_entry a k 0
+
+example : Nondegenerate (Orbit.regular ℚˣ (0 : 𝔸[ℚ])).integrated :=
+  (Pair.integrated_nondegenerate _).mpr (adeleOrbit_nondegenerate ℚ 0)
+
+example : ∃ a b : adeleCrossedProduct ℚ, a * b ≠ b * a :=
+  adeleCrossedProduct_noncommutative ℚ
+
+namespace ArithmeticTensor.FunctionAdeles
+
+local notation "𝔽" => ZMod 2
+local notation "L" => RatFunc 𝔽
+
+example : Covariant Lˣ (AdeleRing 𝔽 L) ≌ Representation Lˣ (AdeleRing 𝔽 L) :=
+  adeleRepresentationEquivalence 𝔽 L
+
+example (P : adeleCovariant 𝔽 L H) (k : Lˣ) (f : C₀(AdeleRing 𝔽 L, ℂ)) :
+    P.op k * P.π f * P.op k⁻¹ = P.π (translate k f) :=
+  adeleCovariance P k f
+
+example : Nondegenerate (Orbit.regular Lˣ (0 : AdeleRing 𝔽 L)).π :=
+  adeleOrbit_nondegenerate 𝔽 L 0
+
+example : ∃ a b : adeleCrossedProduct 𝔽 L, a * b ≠ b * a :=
+  adeleCrossedProduct_noncommutative 𝔽 L
+
+end ArithmeticTensor.FunctionAdeles
+
+end AnalyticTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -757,7 +841,25 @@ run_cmd do
       ``FunctionAdeles.ideleFunctor_iso_iff, ``FunctionAdeles.Place.continuous_value,
       ``FunctionAdeles.Place.tensor_value, ``FunctionAdeles.Place.reconstruction_on_line,
       ``FunctionAdeles.adeleFiniteFiber_jointly_faithful, ``FunctionAdeles.not_faithful_origin,
-      ``FunctionAdeles.Place.finite_not_faithful_of_zero] do
+      ``FunctionAdeles.Place.finite_not_faithful_of_zero,
+      ``Crossed.translate_apply, ``Crossed.Pair.covariance, ``Crossed.fullCStar,
+      ``Crossed.monomial_mul, ``Crossed.monomial_star, ``Crossed.universal_norm,
+      ``Crossed.Pair.integrated_unique, ``Crossed.Pair.integrated_sum,
+      ``Crossed.Total.extend_apply, ``Crossed.Rep.recover, ``Crossed.Rep.integrated_recover,
+      ``Crossed.Pair.integrated_nondegenerate, ``Crossed.Pair.recover_integrated,
+      ``Crossed.correspondence, ``Crossed.intertwines_iff, ``Crossed.representationEquivalence,
+      ``Crossed.Orbit.term_apply, ``Crossed.matrix_entry, ``Crossed.polynomial_injective,
+      ``Crossed.polynomial_dense, ``Crossed.polynomial_mul, ``Crossed.polynomial_star,
+      ``Crossed.Pair.integrated_polynomial, ``Crossed.norm_polynomial_eq,
+      ``Crossed.norm_polynomial_le, ``Crossed.fourier_polynomial, ``Crossed.fourier_contract,
+      ``Crossed.norm_monomial, ``Crossed.coeff_injective, ``Crossed.Orbit.regular_nondegenerate,
+      ``Crossed.noncommuting, ``compact_unit_ball, ``compact_adic_integers, ``adeleLocallyCompact,
+      ``adelePullback, ``adeleCovariance, ``adeleIntegratedForm, ``adeleRepresentationEquivalence,
+      ``adeleOrbit_nondegenerate, ``adeleCrossedProduct_noncommutative,
+      ``FunctionAdeles.Place.compact_integers, ``FunctionAdeles.adeleLocallyCompact,
+      ``FunctionAdeles.adelePullback, ``FunctionAdeles.adeleCovariance,
+      ``FunctionAdeles.adeleIntegratedForm, ``FunctionAdeles.adeleRepresentationEquivalence,
+      ``FunctionAdeles.adeleOrbit_nondegenerate, ``FunctionAdeles.adeleCrossedProduct_noncommutative] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -821,3 +923,10 @@ run_cmd do
 #print axioms ArithmeticTensor.FunctionAdeles.ideleFunctor_iso_iff
 #print axioms ArithmeticTensor.FunctionAdeles.adeleFiniteFiber_jointly_faithful
 #print axioms ArithmeticTensor.FunctionAdeles.Place.reconstruction_on_line
+#print axioms ArithmeticTensor.Crossed.universal_norm
+#print axioms ArithmeticTensor.Crossed.polynomial_injective
+#print axioms ArithmeticTensor.adeleIntegratedForm
+#print axioms ArithmeticTensor.adeleRepresentationEquivalence
+#print axioms ArithmeticTensor.adeleCrossedProduct_noncommutative
+#print axioms ArithmeticTensor.FunctionAdeles.adeleRepresentationEquivalence
+#print axioms ArithmeticTensor.FunctionAdeles.adeleCrossedProduct_noncommutative
