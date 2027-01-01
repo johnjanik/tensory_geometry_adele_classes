@@ -2,6 +2,7 @@ module
 
 public import ArithmeticTensor.AdeleAnalytic
 public import ArithmeticTensor.AdeleComparison
+public import ArithmeticTensor.AdeleDescent
 public import ArithmeticTensor.AdeleReconstruction
 public import ArithmeticTensor.AdeleReduced
 public import ArithmeticTensor.ArithmeticPrime

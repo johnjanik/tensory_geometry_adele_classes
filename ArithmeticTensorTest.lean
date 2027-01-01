@@ -766,6 +766,113 @@ end ArithmeticTensor.FunctionAdeles
 
 end AnalyticTests
 
+noncomputable section DescentTests
+
+open CategoryTheory ESheaf
+open scoped TensorProduct
+
+section NumberFields
+
+open NumberField
+open scoped NumberField.AdeleRing
+
+variable {K : Type} [Field K] [NumberField K] (E : AdeleSheaf K)
+
+-- The empty product has the scalar transport even with no labels at all.
+example (t : unit (adeleScalars K) ⟶ unit (adeleScalars K)) (k : Kˣ) (a : 𝔸[K]) :
+    marked t (k • a) = (unit (adeleScalars K)).transport k rfl (marked t a) :=
+  ESheaf.Word.marked_diagonal (fun _ : Empty => unit (adeleScalars K)) .empty t k a
+
+-- Both copies use the same multiplier, with no rank hypothesis on the stalks.
+example (s : ∀ a, (tensor E E).M a) :
+    (∃! t : unit (adeleScalars K) ⟶ tensor E E, ∀ a, underlying t a = s a) ↔
+      (tensor E E).SectionOn Set.univ s ∧
+        ∀ (k : Kˣ) (a : 𝔸[K]),
+          s (k • a) = TensorProduct.map (E.tr k rfl) (E.tr k rfl) (s a) :=
+  adeleTensorDescends_iff (fun _ : Unit => E) (.prod (.factor ()) (.factor ())) s
+
+variable (hE : finiteLocallyFree _ E)
+
+example (v : ∀ a, E.fiber a) :
+    (∃! t : unit (adeleScalars K) ⟶ E, ∀ a, marked t a = v a) ↔
+      E.ContinuousInFrames v ∧
+        ∀ (k : Kˣ) (a : 𝔸[K]), v (k • a) = E.transport k rfl (v a) :=
+  adeleEvaluatedDescends_iff (fun _ : Unit => E) (fun _ => hE) (.factor ()) v
+
+example (k : Kˣ) (a : 𝔸[K]) (l : (dual hE).fiber a) :
+    dualFiberEquiv hE (k • a) ((dual hE).transport k rfl l) =
+      (dualFiberEquiv hE a l).comp (E.transport k⁻¹ (inv_smul_smul k a)) :=
+  dualFiber_inverse_transpose hE k rfl (inv_smul_smul k a) l
+
+-- The identity on E gives a quotient tensor whose contraction is the identity.
+example : ∃ t : unit (adeleScalars K) ⟶ tensor (dual hE) E,
+    ∀ a, Mixed.contract hE E a (underlying t a) = LinearMap.id := by
+  obtain ⟨t, ht⟩ := (Mixed.tensorHomEquiv hE E).surjective (𝟙 E)
+  exact ⟨t, fun a => congrArg (fun f => f.app a) ht⟩
+
+-- Every evaluated endomorphism is represented by a continuous mixed tensor.
+example (f : E ⟶ E) : (tensor (dual hE) E).ContinuousInFrames
+    (fun a => (Mixed.fiberEquiv hE E a).symm (fiberMap f a)) := by
+  obtain ⟨t, ht⟩ := (Mixed.tensorHomEquiv hE E).surjective f
+  change Mixed.toMap hE E t = f at ht
+  have he (a : 𝔸[K]) : (Mixed.fiberEquiv hE E a).symm (fiberMap f a) = marked t a := by
+    apply (Mixed.fiberEquiv hE E a).symm_apply_eq.mpr
+    rw [← ht]
+    exact (Mixed.fiberContract_marked hE E t a).symm
+  simp_rw [he]
+  exact (fiberSection_iff_continuous (finiteLocallyFree_tensor (finiteLocallyFree_dual hE) hE)
+    _).mp (marked_section t)
+
+example (v : Place K) :
+    ∃! t : unit (adeleScalars K) ⟶ v.line, ∀ a, v.coordinate a (marked t a) = v.value a :=
+  (CharacterLine.descends_iff v.character (X := 𝔸[K]) v.value).mpr
+    ⟨v.continuous_value, v.equivariant⟩
+
+example (v : Place ℚ) :
+    ¬ ∃ t : unit (adeleScalars ℚ) ⟶ v.line, ∀ a, v.coordinate a (marked t a) = 1 :=
+  v.one_not_descended
+
+-- The zero indicator on the trivial character line passes the arrow test
+-- but fails the continuity test.
+example (k : Kˣ) (a : 𝔸[K]) : originIndicator (k • a) = originIndicator a :=
+  originIndicator_invariant k a
+
+example : ¬ ∃ t : unit (adeleScalars ℚ) ⟶ CharacterLine.line (1 : ℚˣ →* TropicalRealˣ) 𝔸[ℚ],
+    ∀ a, CharacterLine.coordinate 1 a (marked t a) = originIndicator a :=
+  adele_originIndicator_not_descended ℚ
+
+end NumberFields
+
+namespace ArithmeticTensor.FunctionAdeles
+
+local notation "𝔽" => ZMod 2
+local notation "L" => RatFunc 𝔽
+
+example (E : AdeleSheaf 𝔽 L) (hE : finiteLocallyFree _ E) (v : ∀ a, E.fiber a) :
+    (∃! t : unit (adeleScalars 𝔽 L) ⟶ E, ∀ a, marked t a = v a) ↔
+      E.ContinuousInFrames v ∧ ∀ a b (η : TensorIso (adeleScalars 𝔽 L) a b),
+        v b = component η.val.hom E (v a) :=
+  adeleTensorIsoDescends_iff hE v
+
+example (v : Place L) :
+    ∃! t : unit (adeleScalars 𝔽 L) ⟶ v.line 𝔽,
+      ∀ a, v.coordinate 𝔽 a (marked t a) = v.value 𝔽 a :=
+  (CharacterLine.descends_iff (v.character 𝔽) (X := AdeleRing 𝔽 L) (v.value 𝔽)).mpr
+    ⟨v.continuous_value 𝔽, v.equivariant 𝔽⟩
+
+example (v : Place L) :
+    ¬ ∃ t : unit (adeleScalars 𝔽 L) ⟶ v.line 𝔽, ∀ a, v.coordinate 𝔽 a (marked t a) = 1 :=
+  v.one_not_descended (F := 𝔽)
+
+example : ¬ ∃ t : unit (adeleScalars 𝔽 L) ⟶
+    CharacterLine.line (1 : Lˣ →* TropicalRealˣ) (AdeleRing 𝔽 L),
+    ∀ a, CharacterLine.coordinate 1 a (marked t a) = originIndicator a :=
+  adele_originIndicator_not_descended 𝔽 L
+
+end ArithmeticTensor.FunctionAdeles
+
+end DescentTests
+
 -- Fail the test if a checked proof acquires an extra axiom, including a placeholder.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
@@ -954,7 +1061,27 @@ run_cmd do
       ``FunctionAdeles.adeleFourierExt, ``FunctionAdeles.adeleFourierFaithful,
       ``FunctionAdeles.adeleReducedIntegratedForm,
       ``FunctionAdeles.adeleFullReducedRepresentationEquivalence,
-      ``FunctionAdeles.adeleReducedRepresentationEquivalence] do
+      ``FunctionAdeles.adeleReducedRepresentationEquivalence,
+      ``ESheaf.sectionEquiv, ``ESheaf.descends_iff, ``ESheaf.section_descends_iff,
+      ``ESheaf.marked_fixed, ``ESheaf.section_ext_of_eventually, ``ESheaf.FiberSection.lift,
+      ``ESheaf.evaluatedSectionEquiv, ``ESheaf.fiberSection_iff_continuous,
+      ``ESheaf.continuous_descends_iff, ``ESheaf.finiteLocallyFree_tensor,
+      ``ESheaf.finiteLocallyFree_dual, ``ESheaf.dual_transport, ``ESheaf.dualFiberEquiv,
+      ``ESheaf.dualFiber_inverse_transpose, ``ESheaf.transport_tensor, ``ESheaf.Word.diagonal_eq,
+      ``ESheaf.Word.fiberDiagonal_eq, ``ESheaf.Word.tensor_descends_iff,
+      ``ESheaf.Word.marked_diagonal, ``ESheaf.Word.evaluated_descends_iff,
+      ``ESheaf.Mixed.tensorHomEquiv, ``ESheaf.map_descends_iff, ``ESheaf.Word.mixed_descends_iff,
+      ``ESheaf.Mixed.fiberEquiv, ``ESheaf.Mixed.fiberContract_marked,
+      ``ESheaf.mixed_fiber_descends_iff, ``ESheaf.tensorIso_descends_iff,
+      ``CharacterLine.descends_iff, ``CharacterLine.zero_of_fixed,
+      ``adeleTensorDescends_iff, ``adeleEvaluatedDescends_iff, ``adeleTensorIsoDescends_iff,
+      ``adeleMixedDescends_iff, ``Place.every_tensor_zero, ``Place.one_not_descended,
+      ``FunctionAdeles.adeleTensorDescends_iff, ``FunctionAdeles.adeleEvaluatedDescends_iff,
+      ``FunctionAdeles.adeleTensorIsoDescends_iff, ``FunctionAdeles.adeleMixedDescends_iff,
+      ``FunctionAdeles.Place.every_tensor_zero, ``FunctionAdeles.Place.one_not_descended,
+      ``originIndicator_invariant, ``originIndicator_descends_iff, ``adele_zero_not_isolated,
+      ``adele_originIndicator_not_descended, ``FunctionAdeles.adele_zero_not_isolated,
+      ``FunctionAdeles.adele_originIndicator_not_descended] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -1032,3 +1159,13 @@ run_cmd do
 #print axioms ArithmeticTensor.adeleReducedRepresentationEquivalence
 #print axioms ArithmeticTensor.FunctionAdeles.adeleFullReducedEquiv
 #print axioms ArithmeticTensor.FunctionAdeles.adeleReducedRepresentationEquivalence
+#print axioms ArithmeticTensor.adeleTensorDescends_iff
+#print axioms ArithmeticTensor.adeleEvaluatedDescends_iff
+#print axioms ArithmeticTensor.adeleMixedDescends_iff
+#print axioms ArithmeticTensor.ESheaf.dualFiber_inverse_transpose
+#print axioms ArithmeticTensor.ESheaf.mixed_fiber_descends_iff
+#print axioms ArithmeticTensor.FunctionAdeles.adeleTensorIsoDescends_iff
+#print axioms ArithmeticTensor.FunctionAdeles.adeleEvaluatedDescends_iff
+#print axioms ArithmeticTensor.FunctionAdeles.Place.one_not_descended
+#print axioms ArithmeticTensor.adele_originIndicator_not_descended
+#print axioms ArithmeticTensor.FunctionAdeles.adele_originIndicator_not_descended

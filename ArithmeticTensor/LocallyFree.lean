@@ -45,18 +45,14 @@ theorem finiteLocallyFree_unit (B : Scalars R G X) : finiteLocallyFree B (unit B
   · exact ⟨fun h _ => h, fun h => h 0⟩
 
 /-- Scalar evaluation on any linear coordinate factors through the fiber. -/
-private theorem eval_eq {B : Scalars R G X} {E H : ESheaf B} {f g : E ⟶ H}
-    {x : X} (h : (omega B x).map f = (omega B x).map g)
-    (l : H.M x →ₗ[B.O x] B.O x) (m : E.M x) :
-    B.ev x (l (f.app x m)) = B.ev x (l (g.app x m)) := by
+theorem eval_coord_eq {B : Scalars R G X} {H : ESheaf B} {x : X}
+    {m n : H.M x} (h : H.germ x m = H.germ x n) (l : H.M x →ₗ[B.O x] B.O x) :
+    B.ev x (l m) = B.ev x (l n) := by
   let d : H.M x →ₛₗ[B.ev x] R :=
     { toFun := fun w => B.ev x (l w)
       map_add' := by intros; rw [map_add, map_add]
       map_smul' := by intros; rw [map_smul, smul_eq_mul, map_mul, smul_eq_mul] }
-  have he : fiberMap f x (E.germ x m) = fiberMap g x (E.germ x m) :=
-    congrArg (fun t : (omega B x).obj E ⟶ (omega B x).obj H => t (E.germ x m)) h
-  rw [fiberMap_germ, fiberMap_germ] at he
-  exact (desc_germ d _).symm.trans ((congrArg (desc d) he).trans (desc_germ d _))
+  exact (desc_germ d _).symm.trans ((congrArg (desc d) h).trans (desc_germ d _))
 
 variable [ContinuousConstSMul G X]
 
@@ -69,14 +65,27 @@ variable [TopologicalSpace R] [ContinuousAdd R] [ContinuousMul R]
 
 private theorem scalar_ext {x : X} {s t : ∀ y : X, ContinuousScalars.stalk R y}
     (hs : ContinuousScalars.Good s x) (ht : ContinuousScalars.Good t x)
-    (he : ∀ y, (s y).val.value = (t y).val.value) : s x = t x := by
+    (he : ∀ᶠ y in 𝓝 x, (s y).val.value = (t y).val.value) : s x = t x := by
   obtain ⟨f, _, hf⟩ := hs
   obtain ⟨g, _, hg⟩ := ht
   apply Subtype.ext
   rw [hf.self_of_nhds, hg.self_of_nhds]
   apply Germ.coe_eq.mpr
-  filter_upwards [hf, hg] with y hy hz
-  exact (congrArg Germ.value hy).symm.trans ((he y).trans (congrArg Germ.value hz))
+  filter_upwards [hf, hg, he] with y hy hz heq
+  exact (congrArg Germ.value hy).symm.trans (heq.trans (congrArg Germ.value hz))
+
+/-- Sections of a finite locally free sheaf that agree after evaluation on a
+neighborhood have the same germ at its center. -/
+theorem section_ext_of_eventually {H : ESheaf (ContinuousScalars.base R G X)}
+    (hH : finiteLocallyFree _ H) {x : X} {s t : ∀ y, H.M y}
+    (hs : H.charts.good s x) (ht : H.charts.good t x)
+    (he : ∀ᶠ y in 𝓝 x, H.germ y (s y) = H.germ y (t y)) : s x = t x := by
+  obtain ⟨n, c, hc⟩ := hH x
+  obtain ⟨hbij, hgood⟩ := hc.self_of_nhds
+  apply hbij.1
+  funext i
+  apply scalar_ext ((hgood _).mp hs i) ((hgood _).mp ht i)
+  exact he.mono fun y h => eval_coord_eq h ((LinearMap.proj i).comp (c y))
 
 theorem jointly_faithful {E H : ESheaf (ContinuousScalars.base R G X)}
     (hH : finiteLocallyFree _ H) {f g : E ⟶ H}
@@ -86,13 +95,12 @@ theorem jointly_faithful {E H : ESheaf (ContinuousScalars.base R G X)}
   apply LinearMap.ext
   intro m
   obtain ⟨s, hs, rfl⟩ := E.charts.extend m
-  obtain ⟨n, c, hc⟩ := hH x
-  obtain ⟨hbij, hgood⟩ := hc.self_of_nhds
-  apply hbij.1
-  funext i
-  apply scalar_ext ((hgood _).mp (f.good hs) i) ((hgood _).mp (g.good hs) i)
+  apply section_ext_of_eventually hH (f.good hs) (g.good hs)
+  apply Eventually.of_forall
   intro y
-  exact eval_eq (h y) ((LinearMap.proj i).comp (c y)) (s y)
+  have he : fiberMap f y (E.germ y (s y)) = fiberMap g y (E.germ y (s y)) :=
+    congrArg (fun t : (omega _ y).obj E ⟶ (omega _ y).obj H => t (E.germ y (s y))) (h y)
+  rwa [fiberMap_germ, fiberMap_germ] at he
 
 /-- Restriction to the finite locally free subcategory. -/
 abbrev finiteFiber (B : Scalars R G X) (x : X) := (finiteLocallyFree B).ι ⋙ omega B x

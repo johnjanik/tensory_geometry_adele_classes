@@ -676,6 +676,92 @@ induction on the word give `Word.comparison` with codomain
 $G_{t,x}(A)$. For any family of words, `jointComparison` lands in the
 intersection of their stabilizers.
 
+### Which tensors descend on page 2
+
+[AdeleDescent.lean](ArithmeticTensor/AdeleDescent.lean) treats the full action
+groupoid $K^\times\ltimes\mathbb A_K$. For number fields use the theorem
+names below in `ArithmeticTensor`. For global function fields use the
+same names in `ArithmeticTensor.FunctionAdeles`.
+
+Let $T=E_1\otimes\cdots\otimes E_d$. The theorem `adeleTensorDescends_iff`
+says that a family $s(a)\in T_a$ of stalk elements comes from a unique
+morphism $\mathbf 1\to T$ precisely when it is a global section on the
+adèle ring and satisfies
+
+$$
+s(ka)=\bigl(\rho_{1,k}(a)\otimes\cdots\otimes\rho_{d,k}(a)\bigr)s(a)
+\qquad(k\in K^\times,\ a\in\mathbb A_K).
+$$
+
+There is no rank hypothesis here. [SectionDescent.lean](ArithmeticTensor/SectionDescent.lean)
+constructs the bijection `ESheaf.sectionEquiv` by evaluating a morphism
+on $1$. Its inverse sends a scalar germ $c$ to $c\,s(a)$. For a known
+section, `ESheaf.section_descends_iff` leaves just the transport equation.
+[TensorDescent.lean](ArithmeticTensor/TensorDescent.lean) computes that
+transport recursively on `ESheaf.Word`, including the empty product,
+arbitrary parentheses and repeated factors.
+
+#### Evaluated fibers
+
+For finite locally free factors, `adeleEvaluatedDescends_iff` gives the
+same criterion for $v(a)\in\omega_a(T)$ with continuity in local frames
+in place of the section condition. `Word.marked_diagonal` proves necessity
+of the transport equation for arbitrary factors. The converse after
+evaluation uses finite local freeness in two steps.
+
+1. [LocalFrame.lean](ArithmeticTensor/LocalFrame.lean) and
+   [TensorFrame.lean](ArithmeticTensor/TensorFrame.lean) construct frames
+   and their products. [ContinuousSection.lean](ArithmeticTensor/ContinuousSection.lean)
+   proves that continuous coordinates give local representatives and that
+   every representative has continuous coordinates in every local frame.
+2. [FiberDescent.lean](ArithmeticTensor/FiberDescent.lean) glues those
+   representatives. Equality of evaluated values on a neighborhood gives
+   equality of the germs at its center. The same argument lifts equivariance
+   from the values to the resulting section.
+
+Equivalently, `adeleTensorIsoDescends_iff` tests the continuous family
+against all tensor isomorphisms $\eta\colon\omega_a\cong\omega_b$ of the
+full fiber functors. Naturality gives $v(b)=\eta_T v(a)$. The converse
+uses the tensor isomorphism of each multiplication arrow.
+
+#### Mixed powers
+
+[DualCharts.lean](ArithmeticTensor/DualCharts.lean) and
+[DualSheaf.lean](ArithmeticTensor/DualSheaf.lean) construct the finite
+locally free dual. [DualFiber.lean](ArithmeticTensor/DualFiber.lean)
+identifies its evaluated fiber with the linear dual and proves the
+inverse-transpose formula $\ell\mapsto\ell\circ\rho_{k^{-1}}(ka)$.
+
+For a finite locally free input $P$ and arbitrary output $Q$,
+[Mixed.tensorHomEquiv](ArithmeticTensor/MixedTensor.lean) identifies
+$\operatorname{Hom}(\mathbf 1,P^\vee\otimes Q)$ with
+$\operatorname{Hom}(P,Q)$ by contraction. For tensor words $P,Q$,
+`adeleMixedDescends_iff` asks that the stalk maps $f_a$ preserve local
+sections and satisfy $f_{ka}\rho^P_k(a)=\rho^Q_k(a)f_a$.
+When both objects are finite locally free,
+[ESheaf.mixed_fiber_descends_iff](ArithmeticTensor/MixedFiber.lean)
+gives the evaluated version with continuity in the frames of
+$P^\vee\otimes Q$.
+
+#### Why both tests matter
+
+On a [character line](ArithmeticTensor/LineDescent.lean), descent means
+that $f$ is continuous and $f(ka)=\chi(k)f(a)$. These examples apply
+to both families of global fields.
+
+| Family in line coordinates | Continuous | Equivariant | Descends |
+| --- | --- | --- | --- |
+| Page 8 local value on the place line | Yes | Yes | Uniquely |
+| Constant tropical unit on the same line | Yes | No | No |
+| Indicator of the origin on the trivial line | No | Yes | No |
+
+Every multiplier fixes the origin. At any place the character is
+nontrivial, so `Place.every_tensor_zero` forces the tropical zero there
+for every descended tensor. On the trivial line, the
+[origin indicator](ArithmeticTensor/OriginDescent.lean) descends exactly
+when the origin is isolated. Varying one coordinate in a nondiscrete
+completion proves that the origin is never isolated in either adèle ring.
+
 ### The complex crossed product on page 2
 
 For a number field, `adeleCrossedProduct K` is the full crossed product
@@ -1083,6 +1169,7 @@ The module names below are relative to `Mathlib` and include transitive imports.
 | Full and reduced norms | `Algebra.Group.Pointwise.Finset.Basic`, `Analysis.SpecificLimits.Normed` | Pointwise products of finite supports and decay of a polynomial times a geometric sequence |
 | Covariant representations | `Analysis.InnerProductSpace.l2Space`, `Analysis.Normed.Operator.Extend`, `CategoryTheory.EqToHom` | Regular representations, extension of isometries and the categorical correspondence |
 | Compactness and separation | `NumberTheory.NumberField.InfiniteAdeleRing`, `NumberTheory.NumberField.Completion.FinitePlace`, `Topology.Algebra.Group.Compact`, `Topology.UrysohnsLemma` | Compact local neighborhoods, local compactness and compactly supported functions |
+| Tensor descent and mixed powers | `Topology.Germ`, `LinearAlgebra.TensorProduct.Map`, `LinearAlgebra.TensorProduct.Lift`, `Topology.Algebra.RestrictedProduct.TopologicalSpace` | Local representatives, diagonal transport, contraction and the single-coordinate test at zero |
 | Finite local frames | `CategoryTheory.ObjectProperty.FullSubcategory`, `Topology.Germ` | Full subcategory and determination of a scalar section by its values |
 | Idèle symmetries | `NumberTheory.NumberField.AdeleRing`, `CategoryTheory.Monoidal.End`, `CategoryTheory.Monoidal.Skeleton`, `GroupTheory.QuotientGroup.Basic` | Principal subgroup, composition of endofunctors, isomorphism classes and quotient maps |
 | Equivariant sheaves | `Topology.Germ`, `Topology.Algebra.ConstMulAction`, `Topology.Algebra.Ring.Basic`, `Topology.Sets.Opens` | Scalar germs, evaluation, and open translates |
@@ -1164,6 +1251,11 @@ Milestone 11 identifies the full and reduced crossed products on page 2
 for both families of global fields. It proves that the regular representations
 are jointly faithful and that integration gives an equivalence with the
 nondegenerate representations of the reduced algebra.
+
+Milestone 12 characterizes descent on page 2 over both families of global
+fields. It covers arbitrary tensor words on stalks, continuity in finite
+local frames, dual transport and mixed powers. The two obstructions at
+the origin separate continuity from equivariance.
 
 ## Verification
 
@@ -1250,5 +1342,9 @@ at the fixed origin. Over $\mathbb Q$ and $\mathbb F_2(X)$ they check the
 isometric full-to-reduced equivalence, the regular norm formula, faithfulness
 of the identity coefficient on star squares, and the representation
 equivalences. The tests also cover the generator formula and inverse map.
+The descent tests cover the scalar unit, a tensor square, inverse-transpose
+transport, the identity as a mixed tensor, continuity of evaluated
+endomorphisms and transport by tensor isomorphisms. They check the place
+section and both obstructions at zero over number fields and function fields.
 The suite prints the axioms of the central results and rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound` for the listed declarations.
