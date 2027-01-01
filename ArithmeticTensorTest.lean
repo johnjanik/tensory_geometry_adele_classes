@@ -671,6 +671,58 @@ example : Nondegenerate (Orbit.regular ℚˣ (0 : 𝔸[ℚ])).integrated :=
 example : ∃ a b : adeleCrossedProduct ℚ, a * b ≠ b * a :=
   adeleCrossedProduct_noncommutative ℚ
 
+-- Full and reduced norms, including the regular representation at zero.
+example : NonUnitalCStarAlgebra (adeleReducedCrossedProduct K) := inferInstance
+
+example : adeleCrossedProduct ℚ ≃⋆ₐ[ℂ] adeleReducedCrossedProduct ℚ :=
+  adeleFullReducedEquiv ℚ
+
+example : Isometry (adeleFullReducedEquiv K) := adeleFullReduced_isometry K
+
+example (a : adeleCrossedProduct K) :
+    ‖a‖ = ⨆ x : 𝔸[K], ‖(Orbit.regular Kˣ x).integrated a‖ :=
+  adeleRegularNorm a
+
+example (a : adeleCrossedProduct K) :
+    (adeleFullReducedEquiv K).symm (reduction Kˣ 𝔸[K] a) = a :=
+  fullReducedEquiv_symm_reduction a
+
+example (k : Kˣ) (f : C₀(𝔸[K], ℂ)) :
+    adeleFullReducedEquiv K (monomial k f) = Reduced.monomial k f :=
+  adeleFullReduced_monomial k f
+
+example (k : Kˣ) (f : C₀(𝔸[K], ℂ)) (x : 𝔸[K]) (ξ : Orbit.Space Kˣ) (j : Kˣ) :
+    Reduced.eval x (adeleFullReducedEquiv K (monomial k f)) ξ j =
+      f (j • x) * ξ (k⁻¹ * j) :=
+  fullReducedEquiv_monomial k f x ξ j
+
+example [DecidableEq Kˣ] (a : adeleCrossedProduct K) (k : Kˣ) :
+    Reduced.eval (0 : 𝔸[K]) (adeleFullReducedEquiv K a) (lp.single 2 k⁻¹ 1) 1 =
+      fourier k a 0 := by
+  change (Orbit.regular Kˣ (0 : 𝔸[K])).integrated a _ 1 = _
+  rw [regular_entry, one_mul, inv_inv, one_smul, mul_one]
+
+example (a b : adeleCrossedProduct K)
+    (h : ∀ k, fourier k a = fourier k b) : a = b := adeleFourierExt h
+
+example (a : adeleCrossedProduct ℚ) :
+    fourier 1 (star a * a) = 0 ↔ a = 0 :=
+  adeleFourierFaithful a
+
+example (P : adeleCovariant K H) :
+    ∃! ρ : adeleReducedCrossedProduct K →⋆ₙₐ[ℂ] (H →L[ℂ] H),
+      ∀ k f, ρ (Reduced.monomial k f) = P.π f * P.op k :=
+  adeleReducedIntegratedForm P
+
+example (P : adeleCovariant K H) (a : adeleCrossedProduct K) :
+    descend P.integrated (adeleFullReducedEquiv K a) = P.integrated a :=
+  descend_reduction _ a
+
+example : (descent Kˣ 𝔸[K]).IsEquivalence := inferInstance
+
+example : Representation ℚˣ 𝔸[ℚ] ≌ ReducedRepresentation ℚˣ 𝔸[ℚ] :=
+  adeleFullReducedRepresentationEquivalence ℚ
+
 namespace ArithmeticTensor.FunctionAdeles
 
 local notation "𝔽" => ZMod 2
@@ -688,6 +740,27 @@ example : Nondegenerate (Orbit.regular Lˣ (0 : AdeleRing 𝔽 L)).π :=
 
 example : ∃ a b : adeleCrossedProduct 𝔽 L, a * b ≠ b * a :=
   adeleCrossedProduct_noncommutative 𝔽 L
+
+example : adeleCrossedProduct 𝔽 L ≃⋆ₐ[ℂ] adeleReducedCrossedProduct 𝔽 L :=
+  adeleFullReducedEquiv 𝔽 L
+
+example : Isometry (adeleFullReducedEquiv 𝔽 L) := adeleFullReduced_isometry 𝔽 L
+
+example (a : adeleCrossedProduct 𝔽 L) :
+    ‖a‖ = ⨆ x : AdeleRing 𝔽 L, ‖(Orbit.regular Lˣ x).integrated a‖ :=
+  adeleRegularNorm a
+
+example (a : adeleCrossedProduct 𝔽 L) :
+    fourier 1 (star a * a) = 0 ↔ a = 0 :=
+  adeleFourierFaithful a
+
+example (P : adeleCovariant 𝔽 L H) :
+    ∃! ρ : adeleReducedCrossedProduct 𝔽 L →⋆ₙₐ[ℂ] (H →L[ℂ] H),
+      ∀ k f, ρ (Reduced.monomial k f) = P.π f * P.op k :=
+  adeleReducedIntegratedForm P
+
+example : Covariant Lˣ (AdeleRing 𝔽 L) ≌ ReducedRepresentation Lˣ (AdeleRing 𝔽 L) :=
+  adeleReducedRepresentationEquivalence 𝔽 L
 
 end ArithmeticTensor.FunctionAdeles
 
@@ -859,7 +932,29 @@ run_cmd do
       ``FunctionAdeles.Place.compact_integers, ``FunctionAdeles.adeleLocallyCompact,
       ``FunctionAdeles.adelePullback, ``FunctionAdeles.adeleCovariance,
       ``FunctionAdeles.adeleIntegratedForm, ``FunctionAdeles.adeleRepresentationEquivalence,
-      ``FunctionAdeles.adeleOrbit_nondegenerate, ``FunctionAdeles.adeleCrossedProduct_noncommutative] do
+      ``FunctionAdeles.adeleOrbit_nondegenerate, ``FunctionAdeles.adeleCrossedProduct_noncommutative,
+      ``Crossed.reducedCStar, ``Crossed.regularTerm_apply, ``Crossed.reduction_monomial,
+      ``Crossed.eval_reduction, ``Crossed.Reduced.norm_eq, ``Crossed.reduction_contract,
+      ``Crossed.reduction_dense, ``Crossed.reduced_polynomial_dense,
+      ``Crossed.card_products_le, ``Crossed.le_of_dyadic_bound, ``Crossed.Supported.mul,
+      ``Crossed.Supported.adjoint, ``Crossed.Supported.dyadic_bound, ``Crossed.fourier_le_reduced,
+      ``Crossed.norm_reduction_polynomial, ``Crossed.norm_reduction, ``Crossed.regular_norm,
+      ``Crossed.regular_ext, ``Crossed.reduction_isometry, ``Crossed.reduction_bijective,
+      ``Crossed.fullReducedEquiv, ``Crossed.fullReducedEquiv_monomial,
+      ``Crossed.regular_entry, ``Crossed.reduction_eq_iff_fourier, ``Crossed.fourier_ext,
+      ``Crossed.fourier_one_star_mul_self_eq_zero, ``Crossed.fourier_one_faithful,
+      ``Crossed.descend_reduction, ``Crossed.descend_nondegenerate,
+      ``Crossed.Pair.reduced_integrated_unique, ``Crossed.fullReducedRepresentationEquivalence,
+      ``Crossed.reducedRepresentationEquivalence, ``adeleFullReducedEquiv,
+      ``adeleFullReduced_isometry, ``adeleFullReduced_monomial, ``adeleRegularNorm,
+      ``adeleFourierExt, ``adeleFourierFaithful, ``adeleReducedIntegratedForm,
+      ``adeleFullReducedRepresentationEquivalence, ``adeleReducedRepresentationEquivalence,
+      ``FunctionAdeles.adeleFullReducedEquiv, ``FunctionAdeles.adeleFullReduced_isometry,
+      ``FunctionAdeles.adeleFullReduced_monomial, ``FunctionAdeles.adeleRegularNorm,
+      ``FunctionAdeles.adeleFourierExt, ``FunctionAdeles.adeleFourierFaithful,
+      ``FunctionAdeles.adeleReducedIntegratedForm,
+      ``FunctionAdeles.adeleFullReducedRepresentationEquivalence,
+      ``FunctionAdeles.adeleReducedRepresentationEquivalence] do
     for ax in ← Lean.collectAxioms decl do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
@@ -930,3 +1025,10 @@ run_cmd do
 #print axioms ArithmeticTensor.adeleCrossedProduct_noncommutative
 #print axioms ArithmeticTensor.FunctionAdeles.adeleRepresentationEquivalence
 #print axioms ArithmeticTensor.FunctionAdeles.adeleCrossedProduct_noncommutative
+#print axioms ArithmeticTensor.Crossed.norm_reduction
+#print axioms ArithmeticTensor.Crossed.fullReducedEquiv
+#print axioms ArithmeticTensor.Crossed.fourier_one_faithful
+#print axioms ArithmeticTensor.adeleFullReducedEquiv
+#print axioms ArithmeticTensor.adeleReducedRepresentationEquivalence
+#print axioms ArithmeticTensor.FunctionAdeles.adeleFullReducedEquiv
+#print axioms ArithmeticTensor.FunctionAdeles.adeleReducedRepresentationEquivalence

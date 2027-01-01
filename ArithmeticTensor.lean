@@ -3,6 +3,7 @@ module
 public import ArithmeticTensor.AdeleAnalytic
 public import ArithmeticTensor.AdeleComparison
 public import ArithmeticTensor.AdeleReconstruction
+public import ArithmeticTensor.AdeleReduced
 public import ArithmeticTensor.ArithmeticPrime
 public import ArithmeticTensor.ArithmeticRankOne
 public import ArithmeticTensor.FiniteLinearization

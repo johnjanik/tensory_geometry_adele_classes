@@ -102,10 +102,13 @@ theorem matrix_entry [DecidableEq G] (a : G →₀ C₀(X, ℂ)) (g : G) (x : X)
         Finsupp.single_eq_of_ne h]
       rfl
 
-theorem norm_coefficient_le (g : G) (a : G →₀ C₀(X, ℂ)) : ‖a g‖ ≤ ‖polynomial a‖ := by
+/-- Any uniform bound on the regular operators bounds every coefficient. -/
+theorem norm_coefficient_le_of_regular_bound (g : G) (a : G →₀ C₀(X, ℂ))
+    {C : ℝ} (hC : 0 ≤ C) (h : ∀ x : X, ‖(Orbit.regular G x).integrated (polynomial a)‖ ≤ C) :
+    ‖a g‖ ≤ C := by
   classical
   rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
-  apply (BoundedContinuousFunction.norm_le (norm_nonneg _)).mpr
+  apply (BoundedContinuousFunction.norm_le hC).mpr
   intro x
   let δ : Orbit.Space G := lp.single 2 g⁻¹ 1
   let T := (Orbit.regular G x).integrated (polynomial a)
@@ -114,7 +117,11 @@ theorem norm_coefficient_le (g : G) (a : G →₀ C₀(X, ℂ)) : ‖a g‖ ≤ 
     ‖T δ 1‖ ≤ ‖T δ‖ := lp.norm_apply_le_norm two_ne_zero _ _
     _ ≤ ‖T‖ * ‖δ‖ := T.le_opNorm δ
     _ = ‖T‖ := by rw [show ‖δ‖ = 1 from (lp.norm_single two_pos _ _).trans norm_one, mul_one]
-    _ ≤ ‖polynomial a‖ := NonUnitalStarAlgHom.norm_apply_le _ _
+    _ ≤ C := h x
+
+theorem norm_coefficient_le (g : G) (a : G →₀ C₀(X, ℂ)) : ‖a g‖ ≤ ‖polynomial a‖ :=
+  norm_coefficient_le_of_regular_bound g a (norm_nonneg _) fun _ =>
+    NonUnitalStarAlgHom.norm_apply_le _ _
 
 /-- A contractive map on the dense algebra extends to the completion. -/
 theorem extend_coefficient {D E B : Type*} [NonUnitalCStarAlgebra E]
